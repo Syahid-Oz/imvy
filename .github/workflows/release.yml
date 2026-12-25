@@ -22,13 +22,25 @@ jobs:
         uses: LizardByte/setup-python-action@master
         with:
           python-version: '2.7'
-      - run: python -m pip install -r requirements.txt
+      - name: Record Python 2.7 path
+        shell: pwsh
+        run: |
+          $python27 = (Get-Command python).Source
+          "PYTHON27=$python27" >> $env:GITHUB_ENV
+      - name: Install Python 2.7 dependencies
+        shell: pwsh
+        run: |
+          & $env:PYTHON27 -m pip install -r requirements.txt
 
       - name: Setup Python 3
+        id: python311
         uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b
         with:
           python-version: '3.11'
-      - run: python -m pip install -r requirements-py3.txt
+      - name: Install Python 3.11 dependencies
+        shell: pwsh
+        run: |
+          & '${{ steps.python311.outputs.python-path }}' -m pip install -r requirements-py3.txt
 
       - name: Setup NSIS
         run: choco install nsis -y
@@ -39,9 +51,13 @@ jobs:
           $env:IMVU_VERSION = "554.10"
           $env:IMVY_VERSION = "${{ github.ref_name }}"
           $env:APP_VERSION = "${{ github.ref_name }}-554.10"
-          $env:T5DE_PYTHON3 = (Get-Command python).Source
-          python -m t5de --patch
-          python scripts/apply_emoji.py --imvu-dir ./IMVUClient
+          $python27 = $env:PYTHON27
+          $python311 = '${{ steps.python311.outputs.python-path }}'
+          if (-not (Test-Path $python27)) { throw "Python 2.7 not found: $python27" }
+          if (-not (Test-Path $python311)) { throw "Python 3.11 not found: $python311" }
+          $env:T5DE_PYTHON3 = $python311
+          & $python27 -m t5de --patch
+          & $python311 scripts/apply_emoji.py --imvu-dir ./IMVUClient
           & "C:\Program Files (x86)\NSIS\makensis.exe" scripts/install.nsi
 
       - name: Generate checksums

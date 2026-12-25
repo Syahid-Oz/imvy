@@ -3,7 +3,8 @@
 [![Download IMVY 0.5 Public Beta](https://img.shields.io/badge/Download-IMVY%200.5%20Public%20Beta-orange?style=for-the-badge)](https://github.com/Syahid-Oz/imvy/releases/tag/v0.5-stable)
 
 IMVY is an independent open-source modification of IMVU Classic focused on
-usability, performance, and chat functionality.
+usability, performance, and chat functionality. IMVY 0.5 is a public beta
+release.
 
 IMVY is unofficial. It is not affiliated with or endorsed by IMVU. Modified
 clients may violate IMVU's Terms of Service. Account restrictions or
@@ -21,6 +22,9 @@ installation. IMVY does not promise immunity from account bans.
 - Removed device fingerprinting and crash-report code paths (some IMVU telemetry remains)
 - Removed "Shop Together" upsell ads
 - Modern emoji in chat (Twemoji pictures, emoji picker, text shortcuts)
+- Mute and Boot buttons always shown in the avatar safety dialog
+  (`AvatarSafetyPatch` removes the `showMute` and `showBoot` checks in
+  `avatarSafety.js`, so the client does not hide those buttons)
 - Frame-rate patch for smoother gameplay (actual FPS not yet measured)
 - Installs to its own folder and leaves your official IMVU untouched
 
@@ -35,7 +39,7 @@ installation. IMVY does not promise immunity from account bans.
 </p>
 
 <p align="center">
-  <img src="t5de/assets/FPS.gif" alt="60 FPS" />
+  <img src="t5de/assets/FPS.gif" alt="Frame-rate patch" />
 </p>
 
 
@@ -48,7 +52,7 @@ installation. IMVY does not promise immunity from account bans.
 
 ## Installation
 
-1. Download `IMVY-0.5-stable-554.10.exe` from
+1. Download the IMVY 0.5 beta installer `IMVY-0.5-stable-554.10.exe` from
    https://github.com/Syahid-Oz/imvy/releases/tag/v0.5-stable
 2. Run it. IMVY installs to `%LOCALAPPDATA%\IMVY`.
 3. Your official IMVU in `%APPDATA%\IMVUClient` stays untouched.
