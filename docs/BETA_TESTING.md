@@ -150,6 +150,24 @@ Open a GitHub issue with:
 
 Do not include passwords, tokens, cookies, or other sensitive data.
 
+## Crash triage note (observed 2026-12-25)
+
+- Crash type: `EXCEPTION_ACCESS_VIOLATION` (c0000005).
+- Location: `imvu/scene/modeldefinitionbuilder.pyo` while building a material
+  definition, called from `imvu/scene/avatarpresenter.pyo`.
+- Bug key reported by the client: `d0509586`.
+- Intel graphics driver version at the time: 32.0.101.8331 (26 Nov 2025).
+- No `ImportError` or device-fingerprint reference was found in the log.
+- To compare with the official client:
+  1. Close IMVY.
+  2. Launch the official IMVU client from `%APPDATA%\IMVUClient`.
+  3. Log in with the same account.
+  4. Enter the same room and equip the same avatar and outfit.
+  5. Check `%APPDATA%\IMVU\IMVULog.log` for the same access violation.
+- If the official client also crashes, the issue is not IMVY-specific.
+- If it does not crash, the issue may be related to IMVY's changes.
+- Updating the Intel driver is recommended before further testing.
+
 ## Uninstalling safely
 
 1. Use "IMVY Uninstall" from the Start Menu.
