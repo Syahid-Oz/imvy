@@ -8,9 +8,10 @@ affiliated with or endorsed by IMVU.
 put your account at risk. Account restrictions or termination are possible.
 Use IMVY at your own risk.
 
-IMVY 0.6.0-beta is in preparation. The patcher installer
-`IMVY-Patcher-0.6.0-beta.exe` is built and tested locally on the build
-machine. It is not published yet. The older local bundled installer
+IMVY 0.6.0-beta is published as a GitHub pre-release. The patcher installer
+`IMVY-Patcher-0.6.0-beta.exe` (SHA-256:
+`badf8e9fa6fc9200ea176c515a9b04ee047247a73d072f662712184a7a0174d2`)
+was tested locally on the build machine. The older local bundled installer
 `IMVY-0.6.0-beta-554.10.exe` stays local only and must not be published; it
 contains IMVU client files.
 
@@ -18,10 +19,10 @@ contains IMVU client files.
 
 - Reduces selected analytics. It removes the `client.first_launch` counter
   request and blocks selected UI/usage analytics facts. The bugzilla crash
-  traceback/log upload is disabled. The client still sends crash session
-  events (`session_crash`) and other telemetry to IMVU, as the official
-  client does, so this is not "no tracking" and not "no crash reporting".
-  Crash logs are still saved locally.
+  traceback/log upload is disabled. Crash session events are filtered in the
+  patched code, but this is not proven on the network. Other telemetry is
+  still sent, as in the official client, so this is not "no tracking".
+  Crash logs are saved locally.
 - Device fingerprinting works as in the official IMVU Classic 554.10 client.
   The patcher keeps the official `imvu/devicefingerprint.pyo` module and the
   official `devicefingerprint.exe` from your IMVU install unchanged. IMVY
