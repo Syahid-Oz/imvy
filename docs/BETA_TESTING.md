@@ -30,9 +30,10 @@
      Start Menu entries and HKCU registry entries created; official IMVU
      folder unchanged.
    - Actual: Silent install to a clean temp folder exited 0 in about 4
-     minutes 19 seconds and created 423 files (421 manifest files +
-     `IMVY Uninstall.exe` + `IMVY Uninstall.dat`). No `ui/profile`, no
-     `devicefingerprint.pyd`; `devicefingerprint.exe` present. Shortcuts and
+     minutes 16 seconds and created 423 files (421 manifest files +
+     `IMVY Uninstall.exe` + `IMVY Uninstall.dat`). It created an empty
+     `ui/profile` folder and no `devicefingerprint.pyd`; `devicefingerprint.exe`
+     present. Shortcuts and
      HKCU registry entries created with the test install path; shortcut
      working folder is the install folder. The interactive wizard was not
      clicked through.
@@ -126,14 +127,18 @@
 1. Official IMVU still launches.
    - Actual: Not performed. Status: Pending.
 2. IMVY launches.
-   - Actual: Not performed. Status: Pending.
+   - Actual: Installed copy launched and reached `ModeManager.showHomeMode()`
+     with main window title `Home - IMVU`. No `IMVU Error` dialog. Status:
+     Pass (build machine, 2026-12-27).
 3. Authentication works in both.
    - Actual: Not performed. Status: Pending.
 4. Shared session data behaves correctly.
    - Actual: Not performed. Status: Pending.
 5. No unexpected data deletion or corruption.
-   - Actual: Official folder hashes matched before and after tests. The IMVY
-     copy has no `ui/profile`. Status: Partial pass (static).
+   - Actual: Official folder hashes matched before and after tests (696
+     files). The IMVY copy has an empty `ui/profile` folder created by the
+     patcher before the first launch; the client wrote 11 profile files
+     there. Uninstall removed them. Status: Pass (build machine).
 6. Old IMVY 0.5 install in `%LOCALAPPDATA%\IMVY`.
    - Expected: Patcher stops with a target-not-empty error; user must
      uninstall old version or choose another folder.
@@ -156,8 +161,8 @@ Installer patch time on this machine: about 4 minutes 19 seconds.
 
 1. SHA-256 checksum.
    - Expected/Actual:
-     `531005573921c02c872c73dc7c200c245ea9e9f6c803463608fba68b49aa8b40`
-     for `IMVY-Patcher-0.6.0-beta.exe` (15,234,388 bytes). Verified locally.
+     `cd28ad9492eeca9d63c3a3e76cde50f36ec23f0c519afedaa733906cf180563e`
+     for `IMVY-Patcher-0.6.0-beta.exe` (15,233,415 bytes). Verified locally.
    - Status: Pass (local build not yet published).
 2. Installer contents.
    - Actual: 6 entries: `$PLUGINSDIR\modern-wizard.bmp`,
@@ -165,7 +170,9 @@ Installer patch time on this machine: about 4 minutes 19 seconds.
      `$PLUGINSDIR\StartMenu.dll`, `$PLUGINSDIR\IMVY-Patcher.exe`,
      `IMVY Uninstall.exe`. No IMVU binaries, scripts, UI assets, PYD/PYO
      files, `library.zip`, `imvuContent.jar` or profile data. The three DLLs
-     are NSIS runtime plugins.
+     are NSIS runtime plugins. The embedded `IMVY-Patcher.exe` (20 entries)
+     and `imvy-py3-helper.exe` (286 entries) were also checked with
+     `scripts/check_patcher_archive.py`; no profile data or IMVU files.
    - Status: Pass.
 3. Old local bundled installer (not for publication).
    - File `IMVY-0.6.0-beta-554.10.exe`, 86,112,097 bytes, SHA-256

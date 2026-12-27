@@ -1,14 +1,10 @@
 name: Release
 
 on:
-  push:
-    tags:
-      - 'v*'
+  workflow_dispatch:
 
 permissions:
-  contents: write
-  id-token: write
-  attestations: write
+  contents: read
 
 jobs:
   build:
@@ -86,6 +82,15 @@ jobs:
           Pop-Location
           if ($nsis -ne 0) { throw "NSIS build failed: $nsis" }
 
+      - name: Check patcher archives have no IMVU files or profile data
+        shell: pwsh
+        run: |
+          $root = (Get-Location).Path
+          & $env:PYTHON27 "$root\scripts\check_patcher_archive.py" `
+            --patcher "$root\release-local\build\IMVY-Patcher.exe" `
+            --helper "$root\release-local\build\imvy-py3-helper.exe"
+          if ($LASTEXITCODE -ne 0) { throw "Patcher archive check failed: $LASTEXITCODE" }
+
       - name: Check release artifact has no IMVU client files
         shell: pwsh
         run: |
@@ -114,31 +119,9 @@ jobs:
           }
           Write-Output ("Verified patcher-only installer contents: " + ($paths -join ", "))
 
-      - name: Generate checksums
+      - name: Show installer checksum
         shell: pwsh
         run: |
           Get-FileHash -Algorithm SHA256 IMVY-Patcher-*.exe | ForEach-Object {
-            "$($_.Hash)  $($_.Path | Split-Path -Leaf)" | Out-File -Append checksums.txt
+            "$($_.Hash)  $($_.Path | Split-Path -Leaf)"
           }
-          Get-Content checksums.txt
-
-      - name: Upload artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: installer
-          path: |
-            IMVY-Patcher-*.exe
-            checksums.txt
-
-      - name: Create GitHub release
-        uses: softprops/action-gh-release@v2
-        with:
-          files: |
-            IMVY-Patcher-*.exe
-            checksums.txt
-          generate_release_notes: true
-
-      - name: Attest build provenance
-        uses: actions/attest-build-provenance@v1
-        with:
-          subject-path: 'IMVY-Patcher-*.exe'

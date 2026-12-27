@@ -7,9 +7,10 @@ IMVY's own behaviour from the behaviour of the original IMVU client.
 
 - IMVY is an unofficial modification of the IMVU Classic client.
 - IMVY does not add its own telemetry, analytics, or crash reporting.
-- IMVY reduces IMVU analytics and crash reports by disabling several
-  code paths and blocking selected UI/usage facts. Some IMVU telemetry
-  remains.
+- IMVY reduces selected IMVU analytics and disables the bugzilla crash
+  traceback/log upload. It does not block crash session events: the client
+  still sends `session_crash` and similar events to IMVU's log server. Some
+  IMVU telemetry remains.
 - IMVY still uses the original IMVU client and IMVU's services. IMVU's own
   network activity, account handling, and service behaviour are not removed
   except where a patch explicitly changes them.
@@ -87,9 +88,12 @@ and the emoji feature described below.
   and copies only those verified files to `%LOCALAPPDATA%\IMVY`. It patches
   only that copy. It does not write or change the official
   `%APPDATA%\IMVUClient` folder.
-- The copy excludes `ui/profile` (cookies, cache, history), logs, crash
-  dumps, lock files and stale backup archives. Only the 421 files listed in
-  the hash manifest are copied.
+- The copy excludes `ui/profile` contents (cookies, cache, history), logs,
+  crash dumps, lock files and stale backup archives. Only the 421 files
+  listed in the hash manifest are copied. The patcher creates an empty
+  `ui/profile` folder in `%LOCALAPPDATA%\IMVY`; the IMVY client writes its
+  own profile files there at runtime. This is a separate folder from the
+  official client's `ui/profile`.
 - Both the IMVY client and the official IMVU client share the same user data
   and log folder: `%APPDATA%\IMVU`.
 - Emoji images are cached locally after the first download.
@@ -114,7 +118,9 @@ and the emoji feature described below.
 ## What IMVY does not do
 
 - IMVY does not add its own analytics or tracking.
-- IMVY does not send crash reports (the send-logs paths are patched out).
+- IMVY does not send traceback/log crash uploads through bugzilla (that
+  path is patched out). It still sends crash session events (`session_crash`)
+  to IMVU, as the official client does.
 - IMVY does not add its own fingerprinting; it uses the original IMVU 554.10
   module and executable unchanged (see above).
 - IMVY does not run a background service or persist itself beyond the normal

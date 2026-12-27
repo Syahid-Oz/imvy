@@ -16,8 +16,12 @@ All notable changes to this project are documented in this file.
   different file, copies only the verified manifest files to a new or empty
   target folder, and patches only that copy. The official
   `%APPDATA%\IMVUClient` folder is only read.
-- The copy skips `ui/profile` (cookies, cache, history), logs, crash dumps,
-  lock files and stale backup archives.
+- The copy skips `ui/profile` contents (cookies, cache, history), logs,
+  crash dumps, lock files and stale backup archives. The patcher creates an
+  empty `ui/profile` folder in the target and checks it, so the client can
+  write its own profile files at runtime. Without this folder the client
+  failed at startup with `IMVU Error` (`CreateFileW: The system cannot find
+  the path specified`).
 - Failed patch or failed verification removes the incomplete target folder.
   The target folder must be new or empty.
 - Added `scripts/imvy_py3_helper.py` (decompile and emoji helper) built with
@@ -29,10 +33,11 @@ All notable changes to this project are documented in this file.
   `devicefingerprint.exe` and leaves `imvu/devicefingerprint.pyo` unchanged.
   No `devicefingerprint.pyd` is shipped, copied or needed, and the patcher
   rejects a target containing one.
-- Reduces analytics and crash reports: removed the `client.first_launch`
-  counter request and blocked clearly UI/usage analytics facts (tooltip
-  clicks, snapshot usage, animation, chat, seat change, etc.) in
-  `shouldRecordFact`. Some IMVU telemetry remains.
+- Reduces selected analytics: removed the `client.first_launch` counter
+  request and blocked clearly UI/usage analytics facts (tooltip clicks,
+  snapshot usage, animation, chat, seat change, etc.) in `shouldRecordFact`.
+  The bugzilla crash traceback/log upload (`submitImvuBug`) is disabled, but
+  crash session events are still sent to IMVU. Some IMVU telemetry remains.
 - Removed `ENABLE_CREATOR` from `AccountPatch`. `*use` and AP unlocks are
   not included in 0.6.0-beta.
 - `TelemetryPatch` TELEMETRY_13 gates creator-mode facts on `isCreator()`.
@@ -47,15 +52,35 @@ All notable changes to this project are documented in this file.
   README, release notes, privacy, decisions, build and testing docs to match
   what was actually tested.
 
+### Fixed
+- Patcher now creates an empty `ui/profile` folder in the target. The client
+  failed at startup without it (`CreateFileW: The system cannot find the path
+  specified` while copying `cert8.db`). The patcher checks the folder exists
+  and is empty after patching. First launch now reaches `Home - IMVU`.
+- Uninstall removes runtime profile files written inside IMVY's `ui/profile`
+  folder. It does not touch the official install or `%APPDATA%\IMVU`.
+- Release workflow no longer runs on tag push. It is manual-only
+  (`workflow_dispatch`), does not upload or publish anything, and checks the
+  patcher archives and the NSIS installer listing for IMVU files or profile
+  data.
+
 ### Tested
 - Patcher verify-only on official IMVU 554.10: 421 files match.
-- Direct patch to a clean temp folder: 421 files, no `ui/profile`, no
-  `devicefingerprint.pyd`, static patch checks passed.
+- Direct patch to a clean temp folder: 421 files plus an empty
+  `ui/profile` folder, no `devicefingerprint.pyd`, static patch checks
+  passed.
 - Mismatch test: patched/modified source returned exit code 1, reported 4
   hash mismatches and created no target folder.
 - Silent installer install into a clean temp folder: exit 0, 423 files
   (421 manifest files plus our uninstaller files), registry entries and
-  shortcuts created; shortcut working folder is the install folder.
+  shortcuts created; shortcut working folder is the install folder. The
+  target has an empty `ui/profile` folder before the first client start.
+- First client launch after install: client logged in, reached
+  `ModeManager.showHomeMode()`, opened `Home - IMVU`, and wrote 11 profile
+  files into `ui/profile`. No crash, no `IMVU Error` dialog.
+- Silent uninstall after the client had written profile files: exit 0;
+  install folder, Start Menu folder and HKCU entries removed. Official
+  `%APPDATA%\IMVUClient` (696 files) and `%APPDATA%\IMVU` unchanged.
 - Silent uninstall: exit 0, install folder, shortcuts and HKCU registry
   entries removed.
 - Copied `devicefingerprint.exe` from the patched folder returned 7189
@@ -81,7 +106,11 @@ All notable changes to this project are documented in this file.
 - `recordFact` / `recordFactOnlyOnce` still work for login, address-space,
   security, fraud and unclear facts.
 - Native telemetry unchanged.
-- Crash logs still saved locally; crash reports still not sent.
+- Crash logs still saved locally. The bugzilla traceback/log upload is
+  disabled, but crash session events (`session_crash`, unclean shutdown)
+  still reach IMVU's log server (verified by a network check on
+  2026-12-27). A patch to block those events is proposed and not applied
+  yet.
 
 ### Known issues
 - Login, chat, shop, emoji rendering, frame rate and animation speed were

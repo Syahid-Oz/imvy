@@ -91,6 +91,9 @@ local and do not publish or share it.
 - Copies only the 421 manifest files and verifies each copy.
 - Applies InterfacePatcher, PythonPatcher, ChecksumPatcher, BinaryPatcher and
   the Python 3 emoji step to the target only.
+- Creates an empty `ui/profile` folder in the target. No profile files are
+  copied. The client needs this folder to write its own `cert8.db` and other
+  profile files at startup.
 - Keeps the official `imvu/devicefingerprint.pyo` and
   `devicefingerprint.exe` unchanged and rejects `devicefingerprint.pyd`.
 - Removes the target folder on any failure.
@@ -108,7 +111,10 @@ match)` and exit 0. The archive listing should have 6 entries and no IMVU
 client files (only `$PLUGINSDIR\modern-wizard.bmp`, the three NSIS plugin
 DLLs, `$PLUGINSDIR\IMVY-Patcher.exe`, and `IMVY Uninstall.exe`). The build
 log must show `PATCHING: zero.dll (FRAME_PERIOD)` when applying the patcher,
-and emoji must print `DONE`.
+and emoji must print `DONE`. The patcher log must show
+`PROFILE: created empty ui/profile folder`. The patched target must have an
+empty `ui/profile` folder before the first client start, and the client must
+open its main window without the `IMVU Error` dialog.
 
 ## Notes
 

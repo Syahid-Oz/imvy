@@ -2,13 +2,14 @@
 
 Status: **local patcher build only. Not published yet.**
 
-`IMVY-Patcher-0.6.0-beta.exe` is built on branch `release-0.6.0-beta` and
-tested on the build machine. It is not published. Do not share local test
-builds until a release is made.
+`IMVY-Patcher-0.6.0-beta.exe` is built on branch
+`release-0.6.0-beta-clean`, which starts from public `master` so no commit
+with IMVU files is in its history. It is tested on the build machine and is
+not published. Do not share local test builds until a release is made.
 
 The patcher installer contains only IMVY code and assets, our patcher and
 helper executables, the 421-file hash manifest of IMVU 554.10 and NSIS
-runtime files. It contains no IMVU client files.
+runtime files. It contains no IMVU client files and no `ui/profile` contents.
 
 The older local bundled installer `IMVY-0.6.0-beta-554.10.exe` is still on
 the build machine. It contains IMVU client files and must stay local. Do not
@@ -17,9 +18,9 @@ publish or share it.
 ## Artifact
 
 - File: `IMVY-Patcher-0.6.0-beta.exe`
-- Size: 15,234,388 bytes
+- Size: 15,233,415 bytes
 - SHA-256:
-  `531005573921c02c872c73dc7c200c245ea9e9f6c803463608fba68b49aa8b40`
+  `cd28ad9492eeca9d63c3a3e76cde50f36ec23f0c519afedaa733906cf180563e`
 - Type: NSIS 3 x86-unicode installer (unsigned)
 - No Python is needed on the user's machine.
 
@@ -39,6 +40,17 @@ IMVU DLL/OCX/PYD/PYO/SWF files, `devicefingerprint.pyd`, `zero.dll`,
 `SceneWindow.dll` or `ui/profile` data. The three DLL files are NSIS
 installer runtime plugins, not IMVU files.
 
+Embedded archive check (Python 2 PyInstaller archive reader, script
+`scripts/check_patcher_archive.py`):
+
+- `IMVY-Patcher.exe`: 20 entries: Python 2 runtime DLLs, PyInstaller
+  bootstrap modules, `imvy_patcher`, `imvy-py3-helper.exe`,
+  `t5de\imvu_554_10_manifest.json`, `PYZ-00.pyz` and manifests. No profile
+  data or IMVU client files.
+- `imvy-py3-helper.exe`: 286 entries: Python 3 runtime DLLs, PyInstaller
+  modules, `uncompyle6`, `xdis`, `emoji` library and our emoji assets. No
+  profile data or IMVU client files.
+
 ## What changed
 
 - **Patcher instead of bundled client.** Setup now verifies the user's
@@ -50,15 +62,25 @@ installer runtime plugins, not IMVU files.
   folder. Setup exits with an error. The target folder must be new or empty,
   so uninstall IMVY 0.5 first if it is installed in the default folder. The
   patcher log is `%TEMP%\IMVY-Patcher.log`.
-- **No profile data copied.** The copy skips `ui/profile` (cookies, cache,
-  history), logs, crash dumps, lock files and stale backup archives.
+- **No profile data copied; empty `ui/profile` folder created.** The copy
+  skips `ui/profile` contents (cookies, cache, history), logs, crash dumps,
+  lock files and stale backup archives. The patcher creates an **empty**
+  `ui/profile` folder in the target and checks it is empty. The client writes
+  its own profile files there at runtime. This fixes the first-launch crash:
+  without the folder, the client raised
+  `IOError: (3, 'CreateFileW', 'The system cannot find the path specified.')`
+  in `imvu\gecko\__init__.pyo` when it copied `cert8.db` to
+  `<install>\ui\profile\cert8.db`, then showed the "Oops! IMVU has encountered
+  a problem" / `IMVU Error` dialog.
 - **Version 0.6.0-beta** for IMVU Classic 554.10.
-- **Reduces analytics and crash reports.** The client no longer sends the
+- **Analytics changes (limited).** The client no longer sends the
   `client.first_launch` counter request. The `shouldRecordFact` gate blocks
   14 clearly UI/usage fact names (seat change, animations, camera, snapshots,
   chat bubble, tooltip/nag clicks and similar) plus `Chat <mode> 60s` facts.
-  Crash-report send paths remain disabled and crash logs stay local. Some
-  IMVU telemetry remains, so this is not "no tracking".
+  The bugzilla crash traceback/log upload (`submitImvuBug`) is disabled and
+  crash logs stay local. Some IMVU telemetry remains, and the client still
+  sends crash session events to IMVU (see the network check below). Do not
+  read this as "no crash reporting" or "no tracking".
 - **Device fingerprinting works as in the official client.** Official IMVU
   554.10 uses `imvu/devicefingerprint.pyo`, which runs the official
   `devicefingerprint.exe` with `subprocess.Popen('devicefingerprint',
@@ -78,11 +100,47 @@ installer runtime plugins, not IMVU files.
 - **Frame-rate patch applied.** `zero.dll` frame period is `16` ms instead of
   `33` ms at offset `0x29c0c`. This is the only byte that differs from the
   official `zero.dll`; `SceneWindow.dll` is identical to the official file.
-- **Uninstaller fix.** The uninstall manifest records nested folders, so
-  uninstall removes the complete install folder.
-- **Release workflow updated.** It builds the patcher and rejects artifacts
-  that contain IMVU files. The workflow was not run in CI for this local
+- **Uninstaller removes runtime profile files.** The uninstall manifest
+  records folders, including `ui\profile`, so uninstall removes profile files
+  that the client created inside the IMVY install folder. It does not touch
+  the official install or `%APPDATA%\IMVU`.
+- **Release workflow no longer publishes.** `.github/workflows/release.yml`
+  now runs only on manual `workflow_dispatch`. It builds the patcher, checks
+  the patcher archives and the NSIS installer listing, and prints the
+  SHA-256. It does not upload workflow artifacts, create a release or upload
+  release assets, and it has read-only token permissions. A release asset
+  must be uploaded by hand. The workflow was not run in CI for this local
   build.
+
+## Crash report network check (2026-12-27)
+
+On a broken test copy without `ui/profile`, the first-launch crash occurred
+again. I tracked the client process's TCP endpoints every 15 ms and read the
+client log for the same run:
+
+- The client connected to IMVU addresses `204.225.145.59:80`
+  (`client-dynamic.imvu.com`) and `204.225.145.58:443` (`secure.imvu.com`)
+  during the run. This is connection tracking, not a decrypted packet capture.
+- At the crash, the client called
+  `test.notifyClientSessionEvent(..., {'event_type': 'session_crash',
+  'bugkey': ...})` through `LoggingServerProxy` / `xmlrpclib_transport` and
+  the server replied `returned 1` about 0.9 s later. The same run also sent
+  `session_ping` and `unclean shutdown` session events and got replies.
+- So a crash **event notification** (event type, bug key, account/session
+  IDs) did reach IMVU. The traceback/log upload path
+  (`imvu.bugreport.reportCrash` -> `submitImvuBug` ->
+  `main/bugzilla_submit.py:submitImvuBug`) is disabled by TELEMETRY_6; the
+  log showed `submitted new imvu bug: id: None` and no bugzilla HTTP request.
+  No `mini.dmp` was written (`No mini.dmp minidump found`).
+- Code path: main crash handler -> `imvu.bugreport.notifyCrashEvent` ->
+  `notifyClientSessionEvent` -> `imvu.account.notifyClientSessionEvent` ->
+  `clientGateway.blocking_notifyClientSessionEvent`.
+- Proposed fix (not applied yet, shown to the owner for approval): patch
+  `imvu/bugreport/__init__.pyo` to skip the crash/unclean-shutdown
+  `notifyClientSessionEvent` calls (`notifyCrashEvent` and the
+  `caughtCrashOnLastRun` notification), or filter those event types in
+  `imvu/account.py:notifyClientSessionEvent`. After that, re-test with the
+  same network check before claiming that crash events are not sent.
 
 ## What was tested
 
@@ -93,57 +151,64 @@ IMVU Classic 554.10 in `%APPDATA%\IMVUClient`).
 
 - `IMVY-Patcher.exe --source %APPDATA%\IMVUClient --verify-only`: exit 0,
   `VERIFIED: IMVU Classic 554.10 (421 files match)`, `VERIFY_ONLY_OK`.
-- Direct patch to a clean temp folder: exit 0, 421 files copied and patched,
-  `IMVY_INSTALL_OK`. No `ui/profile` and no `devicefingerprint.pyd`.
-- Mismatch test: running the patcher with a modified/patched folder as
-  `--source` returned exit code 1, reported 4 `HASH MISMATCH` errors
-  (`checksum.txt`, `library.zip`, `ui/chrome/imvuContent.jar`, `zero.dll`)
-  and created no target folder.
-- Static checks on the patched copy:
-  - Files match manifest: 421; no extra or missing files.
-  - `shouldRecordFact` present; `recordFact` and `recordFactOnlyOnce` both
-    wrapped by it; blocked fact names present.
-  - `chkCreator` absent; `isCreator` original; product save-exception call
-    removed.
-  - `imvu/devicefingerprint.pyo` byte-identical to official entry;
-    `devicefingerprint.exe` SHA-256 identical to official.
-  - Emoji common marker present; required emoji jar entries present.
-  - `zero.dll` differs from official at offset `0x29c0c` only
-    (`21000000` -> `10000000`); `SceneWindow.dll` identical.
-- Fingerprint executable test: copied `devicefingerprint.exe` run from the
+- Build log: `COPIED: 421 files`, `PROFILE: created empty ui/profile folder`,
+  `PATCHED: zero.dll (FRAME_PERIOD)`, `FINGERPRINTING: official module and
+  devicefingerprint.exe preserved`, `IMVY_INSTALL_OK`.
+- Earlier direct patch test: exit 0, 421 files, no `devicefingerprint.pyd`.
+- Mismatch test (earlier build): a modified/patched folder as `--source`
+  returned exit code 1, reported 4 `HASH MISMATCH` errors (`checksum.txt`,
+  `library.zip`, `ui/chrome/imvuContent.jar`, `zero.dll`) and created no
+  target folder.
+- Static checks on the earlier patched copy: files match manifest 421;
+  `shouldRecordFact` present and wrapping `recordFact`/`recordFactOnlyOnce`;
+  `chkCreator` absent; `isCreator` original; product save-exception call
+  removed; `imvu/devicefingerprint.pyo` byte-identical to official;
+  `devicefingerprint.exe` SHA-256 identical; emoji markers present;
+  `zero.dll` differs only at `0x29c0c`; `SceneWindow.dll` identical.
+- Fingerprint executable test: copied `devicefingerprint.exe` from the
   patched folder returned 7189 bytes (7187 without trailing newline), with
-  the same constant prefix
-  `FPv4UEM6V2luZG93czoyLjYuMi4wLjA6Ojo=` and the same 4-part format as the
-  official executable. The later parts change on each run, as in the
-  official executable. Launching the client with the install folder as its
-  working folder resolves `devicefingerprint` through the official module;
-  the IMVY shortcut was verified to use the install folder as its working
-  folder.
+  the same constant prefix `FPv4UEM6V2luZG93czoyLjYuMi4wLjA6Ojo=` and the same
+  4-part format as the official executable; later parts change on each run.
+- Patcher archive check (`scripts/check_patcher_archive.py`, Python 2.7 +
+  PyInstaller 3.6): `IMVY-Patcher.exe` 20 entries, `imvy-py3-helper.exe` 286
+  entries. No `ui/profile` contents, profile databases or IMVU files.
 
-### Installer and uninstall checks
+### Installer, first launch and uninstall checks
 
-- Silent install (`IMVY-Patcher-0.6.0-beta.exe /S /D=<clean temp folder>`):
-  exit 0 (about 4 minutes 19 seconds), 423 files installed (421 manifest
-  files + `IMVY Uninstall.exe` + `IMVY Uninstall.dat`). No `ui/profile`, no
-  `devicefingerprint.pyd`; `devicefingerprint.exe` present.
-  - Shortcuts created for `IMVY.lnk` and `Uninstall IMVY.lnk`, both with
-    target and working folder in the install folder.
-  - HKCU registry entries created with `DisplayVersion`
-    `0.6.0-beta-554.10` and install location matching the test folder.
-- Static checks on the installer-installed copy: same results as the direct
-  patch copy above (fact blocking, product save exception removed,
-  fingerprint module and exe unchanged, no `.pyd`, emoji markers, frame
-  period byte, `SceneWindow.dll` identical, fingerprint exe output works).
-- Silent uninstall (`IMVY Uninstall.exe /S`): exit 0. Install folder,
-  Start Menu folder and HKCU registry keys removed.
+- Silent install to a clean temp folder (`IMVY-diag-install-test`): exit 0
+  in about 2 minutes 16 seconds. 423 files installed (421 manifest files +
+  `IMVY Uninstall.exe` + `IMVY Uninstall.dat`). `ui/profile` folder present
+  and empty before first launch. No `devicefingerprint.pyd`;
+  `devicefingerprint.exe` present. Shortcuts and HKCU entries pointed to the
+  test folder; shortcut working folder is the install folder.
+- First launch of the installed copy: the client logged in, reached
+  `ModeManager.showHomeMode()`, opened the main window `Home - IMVU`, and
+  created its own UI profile files in the test folder's `ui/profile`
+  (`cert8.db`, `blocklist.xml`, `prefs.js`, `places.sqlite`, `permissions.sqlite`,
+  `XPC.mfl`, `compreg.dat`, `pluginreg.dat`, `xpti.dat`, `parent.lock`).
+  No `ERROR: Error caught in main`, no `session_crash`, no `IMVU Error`
+  dialog. The log had the same 404 asset/task errors as the official client.
+- Uninstall after the client had created those profile files: exited 0. The
+  whole test install folder (including its `ui/profile` files), the Start
+  Menu folder and both HKCU keys were removed. Official
+  `%APPDATA%\IMVUClient` was unchanged (696 files, 271 profile files before
+  and after). `%APPDATA%\IMVU` was unchanged (18 top-level files before and
+  after; logs stayed).
+- New clean test folder for the owner's checks:
+  `%LOCALAPPDATA%\IMVY-0.6.0-beta-test2`. Silent install exit 0; client
+  launch reached `Home - IMVU` and created 11 profile files; no crash. This
+  install is left in place for the owner's login, chat, shop, emoji, FPS and
+  animation speed checks.
+- Earlier tests (before the `ui/profile` fix): silent install worked but
+  first launch failed with the `ui/profile` crash described above. Old 0.5
+  (`%LOCALAPPDATA%\IMVY`) and official 554.10 both opened `Home - IMVU`
+  because they already have `ui/profile`.
 - Official install recheck after tests: 421 files still match the manifest.
-  The original 0.5 registry entries and shortcuts on the test machine were
-  restored after the temp test.
 
 ## Not tested yet
 
 - Login, chat, shop, emoji rendering, frame rate and animation speed in the
-  live client. These need the user's visual checks.
+  live client by the owner. These visual checks are still pending.
 - The live client's device-fingerprint call was not observed; only the
   copied `devicefingerprint.exe` was run directly.
 - Interactive installer wizard pages were not clicked through; silent
@@ -153,8 +218,9 @@ IMVU Classic 554.10 in `%APPDATA%\IMVUClient`).
   for any failure.
 - The updated release workflow was not run in CI.
 - Windows 10 and a clean VM were not tested.
+- Blocking the crash event notification is proposed, not applied or tested.
 
-## Audit findings (reported only)
+## Audit findings (reported and then partly acted on with approval)
 
 These were checked because the request asked to report existing published
 release and git history contents. After this report, the owner approved two
@@ -166,7 +232,7 @@ release page edit were done. The `master` README was updated in commit
 
 ### Published release
 
-- Only one GitHub release exists for `Syahid-Oz/imvy`: `v0.5-stable`
+- Only one published GitHub release exists for `Syahid-Oz/imvy`: `v0.5-stable`
   ("IMVY 0.5 Public Beta", published 2026-12-24).
 - Its asset `IMVY-0.5-stable-554.10.exe` is 132,384,872 bytes, SHA-256
   `6ac47580c56af435885b17e8cad1514ff1efe08f39d04c2bc45a77c657135656`,
@@ -182,6 +248,11 @@ release page edit were done. The `master` README was updated in commit
   folder, with the SHA-256 above. Do not share or publish it.
 - Treat any other copy of that installer as containing IMVU files and user
   profile data.
+- A draft release `IMVY 0.6.0-beta` also existed on GitHub (draft, id
+  499072380) with two assets: `IMVY-0.6.0-beta-554.10.exe` (the old bundled
+  installer) and `IMVY-Patcher-0.6.0-beta.exe`. It was not changed. Before
+  publishing, the bundled installer asset must be removed and only
+  `IMVY-Patcher-0.6.0-beta.exe` uploaded to a pre-release for the clean tag.
 
 ### Git history
 
@@ -197,16 +268,19 @@ release page edit were done. The `master` README was updated in commit
   `reduce-tracking-crash-reports`, are local only and were never pushed.
 - No other IMVU files were found in the scanned history paths and blobs. The
   largest blobs in history are IMVY's own GIF assets.
-- No history rewrite or deletion was done. The `release-0.6.0-beta` tip tree
-  has no `devicefingerprint.pyd`.
+- No history rewrite or deletion was done. The clean release branch
+  `release-0.6.0-beta-clean` starts from public `master` (`3e45628`) and has
+  no `devicefingerprint.pyd` object in its history.
 
 ## Known issues
 
-- The patcher is slow on the test machine (about 4 minutes) because each
+- The patcher is slow on the test machine (about 2 to 4 minutes) because each
   decompile starts the Python 3 helper executable.
 - The installer is unsigned; Windows SmartScreen may warn.
 - Some Twemoji filenames on jsDelivr return 404; the picker falls back.
 - The chat input box shows an emoji code while typing.
 - Only IMVU Classic 554.10 is supported.
+- Crash event notifications still reach IMVU until the proposed patch is
+  approved and applied.
 - Using a modified client may break IMVU's Terms of Service and risk the
   account.

@@ -184,8 +184,10 @@ decision; it is not part of this release branch.
   NSIS runtime files. It contains no IMVU files.
 - The old local bundled installer `IMVY-0.6.0-beta-554.10.exe` still contains
   IMVU client files. It is kept local only and is not published.
-- The client copy step skips `ui/profile` (cookies, cache, history), logs,
-  crash dumps, lock files and stale backup archives.
+- The client copy step skips `ui/profile` contents (cookies, cache,
+  history), logs, crash dumps, lock files and stale backup archives. The
+  patcher then creates an empty `ui/profile` folder in the target so the
+  client can write its own profile files at runtime.
 - The Git history still contains the old `scripts/devicefingerprint.pyd`
   blob. Per the request, history was not rewritten.
 

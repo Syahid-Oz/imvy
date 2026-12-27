@@ -40,12 +40,16 @@ cache, history) in older builds. IMVY must not redistribute those files.
    any copy. Setup shows an error (or sets error level 1 in silent mode) and
    aborts.
 7. The patcher copies only the 421 manifest files to the target and checks
-   each copied hash. It applies the interface, Python, checksum, binary and
-   emoji patches to that copy only.
+   each copied hash. It creates an empty `ui/profile` folder in the target
+   and copies no profile data. The client writes its own profile files
+   (`cert8.db`, `prefs.js`, `places.sqlite` and others) there at runtime.
+   The official client fails at startup with `CreateFileW: The system cannot
+   find the path specified` if the folder is missing. It applies the
+   interface, Python, checksum, binary and emoji patches to that copy only.
 8. After patching, it checks required files, rejects
-   `devicefingerprint.pyd`, and confirms that the official
-   `imvu/devicefingerprint.pyo` entry and `devicefingerprint.exe` are
-   unchanged from the source.
+   `devicefingerprint.pyd`, checks that the `ui/profile` folder exists and is
+   empty, and confirms that the official `imvu/devicefingerprint.pyo` entry
+   and `devicefingerprint.exe` are unchanged from the source.
 9. Any failure during copy or patch removes the incomplete target folder.
    On success it prints `IMVY_INSTALL_OK` and exits 0. Setup then writes the
    uninstaller, uninstall manifest, shortcuts and HKCU registry entries.
@@ -65,6 +69,8 @@ starts for each decompile.
   - `imvy-py3-helper.exe` — PyInstaller Python 3 helper for decompile and
     emoji steps, with our emoji assets;
   - `t5de/imvu_554_10_manifest.json` — 421 paths and SHA-256 hashes only.
+  - No `ui/profile` files. The patcher only creates an empty `ui/profile`
+    folder in the target at install time.
 - `$PLUGINSDIR\modern-wizard.bmp` — NSIS wizard image.
 - `$PLUGINSDIR\nsDialogs.dll`, `$PLUGINSDIR\System.dll`,
   `$PLUGINSDIR\StartMenu.dll` — NSIS runtime plugins.
@@ -118,19 +124,24 @@ not observed yet.
   files and generated uninstaller. It runs the patcher during install and
   aborts on failure.
 - `.github/workflows/release.yml` builds `imvy-py3-helper.exe` and
-  `IMVY-Patcher.exe` with PyInstaller, builds the NSIS installer, and checks
-  the archive listing for IMVU files and unexpected entries before upload.
-  The workflow was updated but not run in CI. Do not publish without
-  reviewing its output.
+  `IMVY-Patcher.exe` with PyInstaller, builds the NSIS installer, checks the
+  patcher archives with `scripts/check_patcher_archive.py`, and checks the
+  installer listing for IMVU files, unexpected entries and `ui/profile`
+  contents. It runs only on manual `workflow_dispatch`, does not upload or
+  publish anything, and has read-only token permissions. It was updated but
+  not run in CI. Do not publish without reviewing its output.
 - `release-local/` and all `*.exe` files are ignored by Git. Keep the old
   bundled installer out of releases.
 - Local checks: `docs/BUILD.md`, `docs/RELEASE_NOTES_0.6.0-beta.md`.
 
 ## Known open work
 
-- User visual checks in the live client: login, chat, shop, emoji rendering,
-  FPS and animation speed, and the live fingerprint call.
+- User visual checks in the live client: chat, shop, emoji rendering,
+  FPS and animation speed, and the live fingerprint call. First launch,
+  login and the home screen passed on the build machine.
 - Interactive installer wizard pages were not clicked through.
 - CI release workflow test and a Windows 10/clean VM test.
-- Published v0.5-stable release and git history still contain IMVU files.
-  They were reported only and left unchanged per request.
+- Crash event notification patch is proposed but not applied or tested.
+- The published v0.5-stable release asset was deleted with approval; the
+  git history still contains the old `devicefingerprint.pyd` blob and was not
+  rewritten.

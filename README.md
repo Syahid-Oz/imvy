@@ -16,10 +16,12 @@ contains IMVU client files.
 
 ## Features
 
-- Reduces analytics and crash reports. It removes the `client.first_launch`
-  counter request and blocks selected UI/usage analytics facts. Some IMVU
-  telemetry remains, so this is not "no tracking". Crash logs are still saved
-  locally.
+- Reduces selected analytics. It removes the `client.first_launch` counter
+  request and blocks selected UI/usage analytics facts. The bugzilla crash
+  traceback/log upload is disabled. The client still sends crash session
+  events (`session_crash`) and other telemetry to IMVU, as the official
+  client does, so this is not "no tracking" and not "no crash reporting".
+  Crash logs are still saved locally.
 - Device fingerprinting works as in the official IMVU Classic 554.10 client.
   The patcher keeps the official `imvu/devicefingerprint.pyo` module and the
   official `devicefingerprint.exe` from your IMVU install unchanged. IMVY
@@ -37,6 +39,9 @@ contains IMVU client files.
 - The patcher installer contains only IMVY code and assets, our executable
   patcher and helper, the 421-file hash manifest and NSIS runtime files. It
   contains no IMVU binaries, scripts, UI assets, `.pyd` files or profile data.
+- The patcher creates an empty `ui/profile` folder in the IMVY install folder
+  and copies no profile data into it. The client writes its own profile files
+  there at runtime.
 - Unlocked photo mode in the shop (including `*hiressnap` and `*hiresnobg`)
 - New room list filters: "Non-Empty" and "1 Person"
 - Removed "Shop Together" upsell ads
@@ -73,8 +78,10 @@ contains IMVU client files.
 5. Setup verifies the official folder (default `%APPDATA%\IMVUClient`) by
    file hashes, copies 421 verified files to `%LOCALAPPDATA%\IMVY`, applies
    IMVY patches to that copy and leaves the official folder unchanged. The
-   copy skips `ui/profile` (cookies, cache, history), logs, crash dumps, lock
-   files and stale backup archives.
+   copy skips `ui/profile` contents (cookies, cache, history), logs, crash
+   dumps, lock files and stale backup archives. Setup creates an empty
+   `ui/profile` folder in the target so the client can create its own profile
+   files there.
 6. Start Menu gets an `IMVY` shortcut and an uninstaller, and HKCU registry
    entries are written. The shortcut working folder is the install folder.
 7. Setup stops with an error and removes the incomplete target if the IMVU
@@ -134,9 +141,11 @@ published.
 
 ## Privacy overview
 
-IMVY does not add its own telemetry or analytics. It reduces IMVU analytics
-and crash reports, and blocks selected UI/usage analytics facts. Some IMVU
-telemetry remains. Device fingerprinting is kept as in the official IMVU
+IMVY does not add its own telemetry or analytics. It reduces selected IMVU
+analytics and disables the bugzilla crash traceback/log upload. It does not
+block crash session events or all telemetry; the client still sends
+`session_crash` notifications to IMVU. Device fingerprinting is kept as in
+the official IMVU
 554.10 client: the official module and `devicefingerprint.exe` are copied
 from the user's own IMVU install and left unchanged. IMVY shares
 `%APPDATA%\IMVU` with the official IMVU client. Full details:
@@ -150,9 +159,11 @@ security audit has been performed. Vulnerabilities can be reported per
 
 ## Known limitations
 
-- Login, chat, shop, emoji rendering, frame rate and animation speed were not
-  yet checked in the running client for 0.6.0-beta. These visual checks need
-  the user.
+- First launch, login and the home screen were checked on the build machine:
+  the installed client opened `Home - IMVU` and wrote its own profile files.
+  Chat, shop, emoji rendering, frame rate and animation speed were not yet
+  checked in the running client for 0.6.0-beta. These visual checks need the
+  user.
 - Device fingerprinting was tested by running the copied
   `devicefingerprint.exe` from the patched folder, not yet inside the live
   client.

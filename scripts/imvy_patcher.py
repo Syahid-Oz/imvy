@@ -158,6 +158,13 @@ def copy_client(source, target, files):
     print('COPIED: {} files to {}'.format(len(files), target))
 
 
+def create_profile_dir(target):
+    profile_dir = os.path.join(target, 'ui', 'profile')
+    if not os.path.isdir(profile_dir):
+        os.makedirs(profile_dir)
+    print('PROFILE: created empty ui/profile folder')
+
+
 def apply_patches(target, helper):
     work = tempfile.mkdtemp(prefix='imvy-patch-')
     os.environ['IMVY_CLIENT_DIR'] = target
@@ -194,6 +201,11 @@ def verify_patched(source, target):
             raise PatcherError('Patched client is missing {}'.format(rel))
     if os.path.exists(os.path.join(target, 'devicefingerprint.pyd')):
         raise PatcherError('Unexpected devicefingerprint.pyd in patched client')
+    profile_dir = os.path.join(target, 'ui', 'profile')
+    if not os.path.isdir(profile_dir):
+        raise PatcherError('Patched client is missing the ui/profile folder')
+    if os.listdir(profile_dir):
+        raise PatcherError('Patched client ui/profile folder is not empty')
 
     import zipfile
     with zipfile.ZipFile(os.path.join(source, 'library.zip'), 'r') as src_zip:
@@ -247,6 +259,7 @@ def main(argv=None):
         target = prepare_target(source, target_arg)
         target_ready = True
         copy_client(source, target, files)
+        create_profile_dir(target)
         helper = find_helper()
         print('HELPER: {}'.format(helper))
         apply_patches(target, helper)

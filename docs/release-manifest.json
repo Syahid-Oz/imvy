@@ -4,14 +4,14 @@
   "target_imvu_build": "554.10",
   "artifact_type": "patcher_installer",
   "installer_filename": "IMVY-Patcher-0.6.0-beta.exe",
-  "file_size_bytes": 15234388,
-  "sha256": "531005573921c02c872c73dc7c200c245ea9e9f6c803463608fba68b49aa8b40",
-  "build_commit": "local build on release-0.6.0-beta",
-  "build_timestamp_utc": "2026-12-27T00:23:56Z",
+  "file_size_bytes": 15233415,
+  "sha256": "cd28ad9492eeca9d63c3a3e76cde50f36ec23f0c519afedaa733906cf180563e",
+  "build_commit": "release-0.6.0-beta-clean fbbb67c plus ui/profile fix, not published",
+  "build_timestamp_utc": "2026-12-27T02:33:00Z",
   "signing_status": "unsigned",
   "build_provenance": "not_attested_locally",
   "publication_status": "local_build_not_published",
-  "publication_blocker": "Not published by request. CI release workflow updated but not run; maintainer review needed before publishing.",
+  "publication_blocker": "Not published by request. Clean build verified locally (first launch reaches Home - IMVU); user visual checks and publishing approval still pending. CI release workflow is manual-only and was not run.",
   "legacy_local_bundled_installer": {
     "filename": "IMVY-0.6.0-beta-554.10.exe",
     "file_size_bytes": 86112097,
@@ -20,8 +20,8 @@
     "reason": "Contains bundled IMVU client files."
   },
   "audit_findings": {
-    "published_release": "v0.5-stable asset IMVY-0.5-stable-554.10.exe (132384872 bytes, SHA-256 6ac47580c56af435885b17e8cad1514ff1efe08f39d04c2bc45a77c657135656, 702 entries) contains bundled IMVU files and ui/profile browser data; reported, not modified or deleted.",
+    "published_release": "v0.5-stable asset IMVY-0.5-stable-554.10.exe (132384872 bytes, SHA-256 6ac47580c56af435885b17e8cad1514ff1efe08f39d04c2bc45a77c657135656, 702 entries) contained bundled IMVU files and ui/profile browser data; asset was deleted from the GitHub release on 2026-12-27 with owner approval. A local copy remains in release-local/.",
     "git_history": "scripts/devicefingerprint.pyd (68096 bytes, SHA-256 e85ba4beed4ea688e8429791783bd53809251d533af754f85cfbf5801986bf4b) exists in commits 00bee1d and fd8bcc4, removed in 49cd8c0 and ca61b58; no other IMVU files found; no rewrite performed."
   },
-  "notes": "Local patcher build. Silent install/uninstall, hash verification, mismatch stop, static patch checks and direct devicefingerprint.exe test passed. Login, chat, shop, emoji rendering, FPS and animation speed were not tested in the live client; user visual checks pending."
+  "notes": "Local patcher build after the ui/profile fix. Silent install/uninstall, hash verification, mismatch stop, static patch checks, first launch (Home - IMVU), and uninstall with runtime profile files passed. Chat, shop, emoji rendering, FPS and animation speed were not tested in the live client; user visual checks pending. Crash event notifications still reach IMVU (verified by network check)."
 }
