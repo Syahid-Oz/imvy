@@ -58,10 +58,7 @@ CRASH_HANDLER = r'''def handleUncaughtException(serviceProvider, userAccount, ex
                 logPath = os.path.join(folder, 'crash-%s.log' % timestamp)
                 if os.path.exists(logPath):
                     logPath = os.path.join(folder, 'crash-%s-1.log' % timestamp)
-                try:
-                    imvyVersion = imvu.__version__
-                except Exception:
-                    imvyVersion = 'unknown'
+                imvyVersion = '0.6.0-beta'
                 safeTrace = tracebackStr
                 safeTrace = re.sub(r'https?://\S+', '[URL]', safeTrace)
                 safeTrace = re.sub(r'\b[\w.+-]+@[\w.-]+\.\w+\b', '[EMAIL]', safeTrace)
