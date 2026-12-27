@@ -1,5 +1,29 @@
 # IMVY
 
+[![Download v0.6.0-beta](https://img.shields.io/badge/Download-v0.6.0--beta-2ea44f?style=for-the-badge)](https://github.com/Syahid-Oz/imvy/releases/tag/v0.6.0-beta)
+
+See [SHOWCASE.md](SHOWCASE.md) for screenshots and the feature list.
+
+## Banner
+
+![Banner](t5de/assets/Banner.png)
+
+## Chat with emoji
+
+![Chat with emoji](t5de/assets/ChatEmoji.gif)
+
+## Emoji picker
+
+![Emoji picker](t5de/assets/EmojiPicker.gif)
+
+## 60 FPS
+
+![60 FPS](t5de/assets/FPS.gif)
+
+## Photo mode
+
+![Photo mode](t5de/assets/PhotoMode.gif)
+
 IMVY is an independent, open-source patch set for IMVU Classic 554.10 on
 Windows. It adds usability, performance and chat features. IMVY is not
 affiliated with or endorsed by IMVU.
@@ -10,7 +34,7 @@ Use IMVY at your own risk.
 
 IMVY 0.6.0-beta is published as a GitHub pre-release. The patcher installer
 `IMVY-Patcher-0.6.0-beta.exe` (SHA-256:
-`badf8e9fa6fc9200ea176c515a9b04ee047247a73d072f662712184a7a0174d2`)
+`434032f8c492ace09e36c6cdeb3d14625d130b469851b9da49058b3046f22c10`)
 was tested locally on the build machine. The older local bundled installer
 `IMVY-0.6.0-beta-554.10.exe` stays local only and must not be published; it
 contains IMVU client files.
