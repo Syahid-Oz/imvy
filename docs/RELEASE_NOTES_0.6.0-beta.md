@@ -138,9 +138,10 @@ client log for the same run:
 - Fix applied in the patched code: `imvu/bugreport/__init__.py` now makes
   `notifyCrashEvent` a no-op and filters crash and unclean-shutdown event
   types in `notifyClientSessionEvent`. Bug-report upload stays disabled.
-  Crash reporting is disabled in the patched code. This is based on the
-  code path, not on a network capture, so it is not proven on the network.
-  The crash log is saved locally only.
+  Crash reporting is disabled in the patched code. A next-launch test with
+  a network capture showed no crash or unclean-shutdown session event and
+  no bugzilla request. This is a code-path and trace check, not a full
+  network proof. The crash log is saved locally only.
 
 ## What was tested
 
