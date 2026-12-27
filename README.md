@@ -1,10 +1,14 @@
 # IMVY
 
-[![Download IMVY 0.5 Public Beta](https://img.shields.io/badge/Download-IMVY%200.5%20Public%20Beta-orange?style=for-the-badge)](https://github.com/Syahid-Oz/imvy/releases/tag/v0.5-stable)
-
 IMVY is an independent open-source modification of IMVU Classic focused on
-usability, performance, and chat functionality. IMVY 0.5 is a public beta
-release.
+usability, performance, and chat functionality.
+
+> [!WARNING]
+> The previously published `v0.5-stable` installer (`IMVY-0.5-stable-554.10.exe`)
+> has been removed from this repository's releases. It bundled IMVU client
+> files and browser profile data. Do not download or run copies of that
+> installer from other places. No installer is currently published. The
+> 0.6.0-beta patcher installer has not been released yet.
 
 IMVY is unofficial. It is not affiliated with or endorsed by IMVU. Modified
 clients may violate IMVU's Terms of Service. Account restrictions or
@@ -46,18 +50,18 @@ installation. IMVY does not promise immunity from account bans.
 ## System requirements
 
 - Windows 10 or Windows 11 (64-bit recommended).
-- An existing or installable IMVU Classic 554.10 client (the build downloads
-  it automatically).
-- Internet access for the first emoji image download.
+- An existing or installable IMVU Classic 554.10 client.
 
 ## Installation
 
-1. Download the IMVY 0.5 beta installer `IMVY-0.5-stable-554.10.exe` from
-   https://github.com/Syahid-Oz/imvy/releases/tag/v0.5-stable
-2. Run it. IMVY installs to `%LOCALAPPDATA%\IMVY`.
-3. Your official IMVU in `%APPDATA%\IMVUClient` stays untouched.
-4. Both installs share the same data and log folder: `%APPDATA%\IMVU`.
-5. Start Menu gets an `IMVY` shortcut and an uninstaller.
+There is no public download at this time. The old `v0.5-stable` installer was
+removed from the releases because it contained IMVU client files and browser
+profile data.
+
+The 0.6.0-beta patcher is not published yet. When it is released, it will
+check your official IMVU Classic 554.10 by file hashes, copy only the verified
+files to `%LOCALAPPDATA%\IMVY`, and patch that copy. Your official IMVU in
+`%APPDATA%\IMVUClient` will stay unchanged.
 
 You do not need Python to run IMVY.
 
@@ -96,10 +100,10 @@ SECURITY.md. Automated checks run via GitHub Actions (security.yml).
 
 ## Release verification
 
-Release installers are published on GitHub. Verify by checking the SHA-256
-checksum published with the release and, where available, build provenance
-attestations. Builds are not claimed to be reproducible until independently
-tested.
+No installer is currently published on GitHub. When installers are published,
+verify by checking the SHA-256 checksum published with the release and, where
+available, build provenance attestations. Builds are not claimed to be
+reproducible until independently tested.
 
 ## Known limitations
 
