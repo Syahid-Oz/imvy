@@ -109,9 +109,22 @@ class Client:
         if os.path.isdir(os.path.join(self.cwd, 'IMVUClient')):
             shutil.rmtree(os.path.join(self.cwd, 'IMVUClient'))
 
+        ignore_files = shutil.ignore_patterns(
+            '*.lock', '*.log', '*.dmp',
+            'library.zip.bak-*', 'library.zip.patched-*',
+            '*.bak-emoji-*', '*.patched-emoji-*'
+        )
+
+        def ignore_build_data(dir_path, names):
+            ignored = set(ignore_files(dir_path, names))
+            # Browser profile data (cookies, cache, history) belongs to the user.
+            if os.path.basename(dir_path) == 'ui' and 'profile' in names:
+                ignored.add('profile')
+            return ignored
+
         shutil.copytree(
             Client.CLIENT_PATH, os.path.join(self.cwd, 'IMVUClient'),
-            ignore=shutil.ignore_patterns('*.lock', 'devicefingerprint.pyd', 'devicefingerprint.exe')
+            ignore=ignore_build_data
         )
 
     def patch(self, patchers, dry_run=False):

@@ -1,6 +1,10 @@
 import os
+import sys
 
-_ASSET_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
+if getattr(sys, "frozen", False):
+    _ASSET_DIR = os.path.join(sys._MEIPASS, "emoji", "assets")
+else:
+    _ASSET_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
 
 
 def asset_path(*parts):

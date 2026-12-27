@@ -4,6 +4,7 @@ import shutil
 
 from .Patcher import Patcher
 from ..patches import checksum as checksum_patches
+from ..paths import client_dir
 
 
 class ChecksumPatcher(Patcher):
@@ -18,17 +19,10 @@ class ChecksumPatcher(Patcher):
 
     def setup(self):
         print('COPYING: CHECKSUM.TXT')
-        shutil.copy(os.path.join(self.cwd, 'IMVUClient', 'checksum.txt'), os.path.join(self.cwd, 'checksum.txt'))
+        shutil.copy(os.path.join(client_dir(self.cwd), 'checksum.txt'), os.path.join(self.cwd, 'checksum.txt'))
 
     def cleanup(self):
         print('REPLACING: CHECKSUM.TXT')
-        shutil.copy(os.path.join(self.cwd, 'checksum.txt'), os.path.join(self.cwd, 'IMVUClient', 'checksum.txt'))
+        shutil.copy(os.path.join(self.cwd, 'checksum.txt'), os.path.join(client_dir(self.cwd), 'checksum.txt'))
         print('REMOVING: CHECKSUM.TXT')
         os.remove(os.path.join(self.cwd, 'checksum.txt'))
-
-        fingerprint_exe = os.path.join(self.cwd, 'IMVUClient', 'devicefingerprint.exe')
-        print('REMOVING: DEVICEFINGERPRINT.EXE')
-        if os.path.isfile(fingerprint_exe):
-            os.remove(fingerprint_exe)
-        else:
-            print('SKIPPING: DEVICEFINGERPRINT.EXE NOT FOUND')

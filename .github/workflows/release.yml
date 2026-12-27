@@ -1,14 +1,10 @@
 name: Release
 
 on:
-  push:
-    tags:
-      - 'v*'
+  workflow_dispatch:
 
 permissions:
-  contents: write
-  id-token: write
-  attestations: write
+  contents: read
 
 jobs:
   build:
@@ -31,6 +27,7 @@ jobs:
         shell: pwsh
         run: |
           & $env:PYTHON27 -m pip install -r requirements.txt
+          & $env:PYTHON27 -m pip install "pyinstaller==3.6" dis3
 
       - name: Setup Python 3
         id: python311
@@ -40,51 +37,91 @@ jobs:
       - name: Install Python 3.11 dependencies
         shell: pwsh
         run: |
-          & '${{ steps.python311.outputs.python-path }}' -m pip install -r requirements-py3.txt
+          & '${{ steps.python311.outputs.python-path }}' -m pip install -r requirements-py3.txt pyinstaller
 
       - name: Setup NSIS
         run: choco install nsis -y
 
-      - name: Build
+      - name: Build patcher and installer
         shell: pwsh
         run: |
-          $env:IMVU_VERSION = "554.10"
-          $env:IMVY_VERSION = "${{ github.ref_name }}"
-          $env:APP_VERSION = "${{ github.ref_name }}-554.10"
+          $root = (Get-Location).Path
           $python27 = $env:PYTHON27
           $python311 = '${{ steps.python311.outputs.python-path }}'
           if (-not (Test-Path $python27)) { throw "Python 2.7 not found: $python27" }
           if (-not (Test-Path $python311)) { throw "Python 3.11 not found: $python311" }
-          $env:T5DE_PYTHON3 = $python311
-          & $python27 -m t5de --patch
-          & $python311 scripts/apply_emoji.py --imvu-dir ./IMVUClient
-          & "C:\Program Files (x86)\NSIS\makensis.exe" scripts/install.nsi
 
-      - name: Generate checksums
+          & $python311 -m PyInstaller --noconfirm --clean --onefile --console --name imvy-py3-helper `
+            --distpath "$root\release-local\build" `
+            --workpath "$root\release-local\pyinstaller-work\py3" `
+            --specpath "$root\release-local\pyinstaller-spec" `
+            --paths "$root\scripts" `
+            --collect-all uncompyle6 --collect-all xdis `
+            --add-data "$root\scripts\emoji\assets;emoji/assets" `
+            "$root\scripts\imvy_py3_helper.py"
+          if ($LASTEXITCODE -ne 0) { throw "Helper build failed: $LASTEXITCODE" }
+
+          & $python27 -m PyInstaller --noconfirm --clean --onefile --console --name IMVY-Patcher `
+            --distpath "$root\release-local\build" `
+            --workpath "$root\release-local\pyinstaller-work\py2" `
+            --specpath "$root\release-local\pyinstaller-spec" `
+            --paths "$root" `
+            --add-data "$root\t5de\imvu_554_10_manifest.json;t5de" `
+            --add-binary "$root\release-local\build\imvy-py3-helper.exe;." `
+            "$root\scripts\imvy_patcher.py"
+          if ($LASTEXITCODE -ne 0) { throw "Patcher build failed: $LASTEXITCODE" }
+
+          $env:IMVU_VERSION = "554.10"
+          $env:IMVY_VERSION = "${{ github.ref_name }}"
+          $env:APP_VERSION = "${{ github.ref_name }}-554.10"
+          $env:OUTFILE_NAME = "IMVY-Patcher-${{ github.ref_name }}.exe"
+          $env:IMVY_PATCHER = "$root\release-local\build\IMVY-Patcher.exe"
+          Push-Location "$root\scripts"
+          & "C:\Program Files (x86)\NSIS\makensis.exe" install.nsi
+          $nsis = $LASTEXITCODE
+          Pop-Location
+          if ($nsis -ne 0) { throw "NSIS build failed: $nsis" }
+
+      - name: Check patcher archives have no IMVU files or profile data
         shell: pwsh
         run: |
-          Get-FileHash -Algorithm SHA256 IMVY-*.exe | ForEach-Object {
-            "$($_.Hash)  $($_.Path | Split-Path -Leaf)" | Out-File -Append checksums.txt
+          $root = (Get-Location).Path
+          & $env:PYTHON27 "$root\scripts\check_patcher_archive.py" `
+            --patcher "$root\release-local\build\IMVY-Patcher.exe" `
+            --helper "$root\release-local\build\imvy-py3-helper.exe"
+          if ($LASTEXITCODE -ne 0) { throw "Patcher archive check failed: $LASTEXITCODE" }
+
+      - name: Check release artifact has no IMVU client files
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem IMVY-Patcher-*.exe | Select-Object -First 1
+          if (-not $installer) { throw "No patcher installer found." }
+          $listing = & 7z l -slt $installer.FullName
+          if ($LASTEXITCODE -ne 0) { throw "7z failed to list installer." }
+          $paths = @($listing | Where-Object { $_ -match '^Path = ' } |
+            ForEach-Object { ($_ -split ' = ', 2)[1] } | Select-Object -Skip 1)
+          $expected = @(
+            '$PLUGINSDIR\modern-wizard.bmp',
+            '$PLUGINSDIR\nsDialogs.dll',
+            '$PLUGINSDIR\System.dll',
+            '$PLUGINSDIR\StartMenu.dll',
+            '$PLUGINSDIR\IMVY-Patcher.exe',
+            'IMVY Uninstall.exe'
+          )
+          $unexpected = @($paths | Where-Object { $expected -notcontains $_ })
+          $missing = @($expected | Where-Object { $paths -notcontains $_ })
+          if ($unexpected.Count -gt 0 -or $missing.Count -gt 0) {
+            throw "Refusing release: installer contents differ from patcher-only contents. Unexpected: $($unexpected -join ', '). Missing: $($missing -join ', ')."
           }
-          Get-Content checksums.txt
+          $blocked = $listing | Select-String -Pattern 'IMVUClient\.exe|library\.zip|imvuContent\.jar|devicefingerprint|checksum\.txt|zero\.dll|SceneWindow\.dll|\.pyd\b|\.ocx\b|\.pyo\b|\.swf\b|ui\\profile'
+          if ($blocked) {
+            throw "Refusing release: installer contains IMVU client files. See docs/PATCHER_DESIGN.md."
+          }
+          Write-Output ("Verified patcher-only installer contents: " + ($paths -join ", "))
 
-      - name: Upload artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: installer
-          path: |
-            IMVY-*.exe
-            checksums.txt
-
-      - name: Create GitHub release
-        uses: softprops/action-gh-release@v2
-        with:
-          files: |
-            IMVY-*.exe
-            checksums.txt
-          generate_release_notes: true
-
-      - name: Attest build provenance
-        uses: actions/attest-build-provenance@v1
-        with:
-          subject-path: 'IMVY-*.exe'
+      - name: Show installer checksum
+        shell: pwsh
+        run: |
+          Get-FileHash -Algorithm SHA256 IMVY-Patcher-*.exe | ForEach-Object {
+            "$($_.Hash)  $($_.Path | Split-Path -Leaf)"
+          }

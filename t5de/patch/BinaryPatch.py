@@ -3,6 +3,7 @@ import os
 import zlib
 
 from . import Patch
+from ..paths import client_dir
 
 
 class BinaryChange(object):
@@ -69,7 +70,7 @@ class BinaryPatch(Patch):
             update_checksum(context.cwd, change.filename)
 
     def _apply_change(self, context, change):
-        path = os.path.join(context.cwd, 'IMVUClient', change.filename)
+        path = os.path.join(client_dir(context.cwd), change.filename)
         if not os.path.isfile(path):
             raise IOError('File not found: {}'.format(path))
 
@@ -114,8 +115,8 @@ def update_checksum(cwd, filename):
     :param str cwd: Directory that holds the IMVUClient folder
     :param str filename: File name, relative to the IMVUClient folder
     """
-    checksum_path = os.path.join(cwd, 'IMVUClient', 'checksum.txt')
-    client_dir = os.path.join(cwd, 'IMVUClient')
+    client_root = client_dir(cwd)
+    checksum_path = os.path.join(client_root, 'checksum.txt')
     wanted = filename.replace('/', '\\')
     if not os.path.isfile(checksum_path):
         print('NOT UPDATED: checksum.txt not found')
@@ -131,7 +132,7 @@ def update_checksum(cwd, filename):
         ending = line[len(body):]
         parts = body.split(b' ', 1)
         if len(parts) == 2 and parts[1].decode('ascii', 'replace') == wanted:
-            file_path = os.path.join(client_dir, filename.replace('\\', os.sep).replace('/', os.sep))
+            file_path = os.path.join(client_root, filename.replace('\\', os.sep).replace('/', os.sep))
             with open(file_path, 'rb') as f:
                 crc = zlib.crc32(f.read()) & 0xffffffff
             body = '{} {}'.format(crc, wanted).encode('ascii')
