@@ -10,7 +10,7 @@ Use IMVY at your own risk.
 
 IMVY 0.6.0-beta is published as a GitHub pre-release. The patcher installer
 `IMVY-Patcher-0.6.0-beta.exe` (SHA-256:
-`badf8e9fa6fc9200ea176c515a9b04ee047247a73d072f662712184a7a0174d2`)
+`434032f8c492ace09e36c6cdeb3d14625d130b469851b9da49058b3046f22c10`)
 was tested locally on the build machine. The older local bundled installer
 `IMVY-0.6.0-beta-554.10.exe` stays local only and must not be published; it
 contains IMVU client files.

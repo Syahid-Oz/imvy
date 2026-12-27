@@ -20,7 +20,7 @@ publish or share it.
 - File: `IMVY-Patcher-0.6.0-beta.exe`
 - Size: 15,236,585 bytes
 - SHA-256:
-  `badf8e9fa6fc9200ea176c515a9b04ee047247a73d072f662712184a7a0174d2`
+  `434032f8c492ace09e36c6cdeb3d14625d130b469851b9da49058b3046f22c10`
 - Type: NSIS 3 x86-unicode installer (unsigned)
 - No Python is needed on the user's machine.
 
