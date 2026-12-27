@@ -5,10 +5,10 @@ class TelemetryPatch(PythonPatch):
         super(TelemetryPatch, self).__init__()
 
         self.register('TELEMETRY_1', 'imvu/imq/imqconnection.py', r'def __recordPreAuthClose')
-        self.register('TELEMETRY_2', 'imvu/mode/ProductEditMode.py', r'self\\.__recordSaveException')
+        self.register('TELEMETRY_2', 'imvu/mode/ProductEditMode.py', r'[.]__recordSaveException')
         self.register('TELEMETRY_3', 'imvu/mode/SettingsMode.py', r'def handle_sendLogs')
         self.register('TELEMETRY_4', 'imvu/account.py', r'def recordModeOpen')
-        self.register('TELEMETRY_5', 'imvu/account.py', r'\'room_id\': room_id')
+        self.register('TELEMETRY_5', 'imvu/account.py', r"room_id': room_id")
         self.register('TELEMETRY_6', 'main/bugzilla_submit.py', r'submitImvuBug')
         self.register('TELEMETRY_7', 'main/clientapp.py', r'sendLogsOnLogin')
         self.register('TELEMETRY_8', 'main/SendIMVULogs.py', r'def send')
@@ -16,8 +16,9 @@ class TelemetryPatch(PythonPatch):
         self.register('TELEMETRY_11', 'imvu/log.py', r'def getRecords')
         self.register('TELEMETRY_12', 'imvu/mode/HomeMode.py', r'def loadFPEdgeUrl')
         self.register('TELEMETRY_13', 'imvu/account.py', r'def getUpdateInfo')
-        self.register('TELEMETRY_14', 'imvu/account.py', r'self\\.__factReporter\\.recordFact')
-        self.register('TELEMETRY_15', 'imvu/account.py', r'self\\.__factReporter\\.recordFactOnlyOnce')
+        self.register('TELEMETRY_14', 'imvu/account.py', r'[.]__factReporter[.]recordFact[(]')
+        self.register('TELEMETRY_15', 'imvu/account.py', r'[.]__factReporter[.]recordFactOnlyOnce[(]')
+        self.register('TELEMETRY_16', 'main/clientapp.py', r'launchCounter == 0')
 
     def patch(self, context):
         if context.pattern == 'TELEMETRY_1':
@@ -39,7 +40,7 @@ class TelemetryPatch(PythonPatch):
             context.skip(2)
             context.write('pass', indent=2)
         elif context.pattern == 'TELEMETRY_5':
-            context.write('\'room_id\': \'\'}', indent=3)
+            context.write("'room_id': ''}", indent=3)
         elif context.pattern == 'TELEMETRY_6':
             context.write(context.line)
             context.skip(39)
@@ -62,11 +63,18 @@ class TelemetryPatch(PythonPatch):
             context.write('pass', indent=2)
         elif context.pattern == 'TELEMETRY_13':
             context.write('def shouldRecordFact(self, fact_type):', indent=1)
+            context.write('__blocked = ["Change Seat", "Cooperative Animation", "NonDefaultAnimationSlider", "Open 3D Window", "Put On Outfit", "Solo Animation", "Start Chat from Website", "Take Custom Outfit Snapshot", "Take a Snapshot", "Used_HiResNoBG", "Used_HiResSnap", "Clicked Chat Nag", "Move Camera", "Type a Bubble"]', indent=2)
+            context.write('if fact_type in __blocked:', indent=2)
+            context.write('return False', indent=3)
+            context.write('if isinstance(fact_type, str) and fact_type.startswith("Chat ") and fact_type.endswith(" 60s"):', indent=2)
+            context.write('return False', indent=3)
             context.write('__facts = ["NUI:CreatorMode", "NUI:ProductEditMode", "Create Mode Edit Pid", "Create Mode Derive Pid", "Create Mode Open Chkn", "Create Mode Open Cfl"]', indent=2)
             context.write('if (fact_type in __facts) and not self.isCreator():', indent=2)
             context.write('return False', indent=3)
             context.write('return True\n\n', indent=2)
             context.write(context.line)
+        elif context.pattern == 'TELEMETRY_16':
+            context.write('if False:', indent=5)
         elif context.pattern in ('TELEMETRY_14', 'TELEMETRY_15'):
             context.write('if self.shouldRecordFact(fact_type):', indent=2)
             context.write(context.line, indent=1)

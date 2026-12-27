@@ -6,6 +6,8 @@
 !define IMVY_VERSION $%IMVY_VERSION%
 !define APP_VERSION $%APP_VERSION%
 !define APP_EXE "IMVUClient.exe"
+!define IMVY_PATCHER $%IMVY_PATCHER%
+!define OUTFILE_NAME $%OUTFILE_NAME%
 
 !ifndef OUTDIR
 !define OUTDIR ..
@@ -18,7 +20,7 @@
   Name "${APPNAME}"
   BrandingText "IMVY ${APP_VERSION}"
 
-  OutFile "${OUTDIR}\${APPNAME}-${APP_VERSION}.exe"
+  OutFile "${OUTDIR}\${OUTFILE_NAME}"
   Unicode true
 
   InstallDir "$LOCALAPPDATA\IMVY"
@@ -96,15 +98,27 @@ Section "${APPNAME}" SecInstall
 
   InitPluginsDir
 
+  File /oname=$PLUGINSDIR\IMVY-Patcher.exe "${IMVY_PATCHER}"
+
+  CreateDirectory "$INSTDIR"
+
   ; Record the files and folders that already exist in $INSTDIR.
   FileOpen $PRE_FILE "$PLUGINSDIR\pre.txt" w
   StrCpy $R0 ""
   Call EnumPre
   FileClose $PRE_FILE
 
-  SetOutPath "$INSTDIR"
+  ; Verify the user's IMVU 554.10, copy it and apply IMVY patches to the copy.
+  StrCpy $0 0
+  ExecWait '"$PLUGINSDIR\IMVY-Patcher.exe" --target "$INSTDIR"' $0
+  IntCmp $0 0 patcher_ok
+    IfSilent +2
+      MessageBox MB_ICONSTOP|MB_OK "IMVY setup failed. Check $TEMP\IMVY-Patcher.log. Your existing IMVU install was not changed."
+    SetErrorLevel 1
+    Abort
+  patcher_ok:
 
-  File /nonfatal /r "${OUTDIR}\IMVUClient\*"
+  SetOutPath "$INSTDIR"
 
   WriteUninstaller "$INSTDIR\${APPNAME} Uninstall.exe"
 
@@ -335,10 +349,10 @@ Function EnumPost
     IntCmp $7 0 enum_post_isfile enum_post_isdir enum_post_isdir
 
   enum_post_isdir:
-    StrCpy $R1 "D|$R5"
+    StrCpy $R8 "D|$R5"
     Call IsPreExisting
     StrCmp $IS_PRE 1 enum_post_dir_recurse
-    FileWrite $MAN_FILE "$R1$\r$\n"
+    FileWrite $MAN_FILE "$R8$\r$\n"
   enum_post_dir_recurse:
     Push $R0
     StrCpy $R0 "$R5"
@@ -347,10 +361,10 @@ Function EnumPost
     Goto enum_post_next
 
   enum_post_isfile:
-    StrCpy $R1 "F|$R5"
+    StrCpy $R8 "F|$R5"
     Call IsPreExisting
     StrCmp $IS_PRE 1 enum_post_next
-    FileWrite $MAN_FILE "$R1$\r$\n"
+    FileWrite $MAN_FILE "$R8$\r$\n"
 
   enum_post_next:
     FindNext $R2 $R3

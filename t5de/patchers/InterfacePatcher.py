@@ -4,6 +4,7 @@ import shutil
 import zipfile
 
 from ..patches import interface
+from ..paths import client_dir
 from .Patcher import Patcher
 
 
@@ -23,7 +24,8 @@ class InterfacePatcher(Patcher):
 
     def setup(self):
         print ('EXTRACTING: IMVUCONTENT.jar')
-        with zipfile.ZipFile('{}/IMVUClient/ui/chrome/imvuContent.jar'.format(self.cwd), 'r') as zip_file:
+        jar_path = os.path.join(client_dir(self.cwd), 'ui', 'chrome', 'imvuContent.jar')
+        with zipfile.ZipFile(jar_path, 'r') as zip_file:
             zip_file.extractall(os.path.join(self.cwd, 'imvuContent'))
 
     def cleanup(self):
@@ -41,7 +43,8 @@ class InterfacePatcher(Patcher):
 
         print('REPLACING: IMVUCONTENT.jar')
 
-        os.remove(os.path.join(self.cwd, 'IMVUClient/ui/chrome', 'imvuContent.jar'))
-        shutil.move(os.path.join(self.cwd, 'imvuContent.jar'), os.path.join(self.cwd, 'IMVUClient/ui/chrome'))
+        jar_dir = os.path.join(client_dir(self.cwd), 'ui', 'chrome')
+        os.remove(os.path.join(jar_dir, 'imvuContent.jar'))
+        shutil.move(os.path.join(self.cwd, 'imvuContent.jar'), jar_dir)
 
         shutil.rmtree(os.path.join(self.cwd, 'imvuContent'))

@@ -1,129 +1,183 @@
 # IMVY
 
-IMVY is an independent open-source modification of IMVU Classic focused on
-usability, performance, and chat functionality.
+IMVY is an independent, open-source patch set for IMVU Classic 554.10 on
+Windows. It adds usability, performance and chat features. IMVY is not
+affiliated with or endorsed by IMVU.
 
-> [!WARNING]
-> The previously published `v0.5-stable` installer (`IMVY-0.5-stable-554.10.exe`)
-> has been removed from this repository's releases. It bundled IMVU client
-> files and browser profile data. Do not download or run copies of that
-> installer from other places. No installer is currently published. The
-> 0.6.0-beta patcher installer has not been released yet.
+**Important:** using a modified client may break IMVU's Terms of Service and
+put your account at risk. Account restrictions or termination are possible.
+Use IMVY at your own risk.
 
-IMVY is unofficial. It is not affiliated with or endorsed by IMVU. Modified
-clients may violate IMVU's Terms of Service. Account restrictions or
-termination are possible. Users should understand the risks before
-installation. IMVY does not promise immunity from account bans.
-
-<p align="center">
-  <img src="t5de/assets/Banner.png" alt="IMVY banner" />
-</p>
+IMVY 0.6.0-beta is in preparation. The patcher installer
+`IMVY-Patcher-0.6.0-beta.exe` is built and tested locally on the build
+machine. It is not published yet. The older local bundled installer
+`IMVY-0.6.0-beta-554.10.exe` stays local only and must not be published; it
+contains IMVU client files.
 
 ## Features
 
+- Reduces analytics and crash reports. It removes the `client.first_launch`
+  counter request and blocks selected UI/usage analytics facts. Some IMVU
+  telemetry remains, so this is not "no tracking". Crash logs are still saved
+  locally.
+- Device fingerprinting works as in the official IMVU Classic 554.10 client.
+  The patcher keeps the official `imvu/devicefingerprint.pyo` module and the
+  official `devicefingerprint.exe` from your IMVU install unchanged. IMVY
+  does not ship, copy or need `devicefingerprint.pyd`. The official module
+  starts `devicefingerprint` from the install folder, and the IMVY shortcut
+  uses the install folder as its working folder. A direct test of the copied
+  `devicefingerprint.exe` returned the same fingerprint format and constant
+  prefix as the official executable (7189 bytes with trailing newline). The
+  live client call is still for user visual checks.
+- Patcher verifies your official IMVU 554.10 by SHA-256 hashes of 421 files
+  before it copies or patches anything. On any missing or different file or
+  failed patch it stops and removes the incomplete target. It patches only a
+  new copy in `%LOCALAPPDATA%\IMVY`; the official `%APPDATA%\IMVUClient`
+  folder is never written.
+- The patcher installer contains only IMVY code and assets, our executable
+  patcher and helper, the 421-file hash manifest and NSIS runtime files. It
+  contains no IMVU binaries, scripts, UI assets, `.pyd` files or profile data.
 - Unlocked photo mode in the shop (including `*hiressnap` and `*hiresnobg`)
 - New room list filters: "Non-Empty" and "1 Person"
-- Removed device fingerprinting and crash-report code paths (some IMVU telemetry remains)
 - Removed "Shop Together" upsell ads
 - Modern emoji in chat (Twemoji pictures, emoji picker, text shortcuts)
 - Mute and Boot buttons always shown in the avatar safety dialog
-  (`AvatarSafetyPatch` removes the `showMute` and `showBoot` checks in
-  `avatarSafety.js`, so the client does not hide those buttons)
 - Frame-rate patch for smoother gameplay (actual FPS not yet measured)
+- No `*use` command unlock and no AP unlock patches are included in
+  0.6.0-beta
 - Installs to its own folder and leaves your official IMVU untouched
 
-## Screenshots
-
-<p align="center">
-  <img src="t5de/assets/ChatEmoji.gif" alt="Chat with emoji" />
-</p>
-
-<p align="center">
-  <img src="t5de/assets/EmojiPicker.gif" alt="Emoji picker" />
-</p>
-
-<p align="center">
-  <img src="t5de/assets/FPS.gif" alt="Frame-rate patch" />
-</p>
-
-
-## System requirements
+## Requirements
 
 - Windows 10 or Windows 11 (64-bit recommended).
-- An existing or installable IMVU Classic 554.10 client.
+- An IMVU account.
+- Official IMVU Classic 554.10 installed in `%APPDATA%\IMVUClient`
+  (required for the patcher). The old local bundled installer is for local
+  testing only.
+- An empty or new install folder. Uninstall an old IMVY 0.5 install in
+  `%LOCALAPPDATA%\IMVY` first, or choose a different folder in setup.
+- Internet access for the first emoji image download.
+- About 300 MB free disk space.
 
 ## Installation
 
-There is no public download at this time. The old `v0.5-stable` installer was
-removed from the releases because it contained IMVU client files and browser
-profile data.
+### Patcher install (local test build, not published)
 
-The 0.6.0-beta patcher is not published yet. When it is released, it will
-check your official IMVU Classic 554.10 by file hashes, copy only the verified
-files to `%LOCALAPPDATA%\IMVY`, and patch that copy. Your official IMVU in
-`%APPDATA%\IMVUClient` will stay unchanged.
+1. Install and sign in to official IMVU Classic 554.10 once.
+2. Close official IMVU and IMVY.
+3. If IMVY 0.5 is installed in `%LOCALAPPDATA%\IMVY`, uninstall it first or
+   choose a new empty folder in setup. The patcher stops if the target folder
+   is not empty.
+4. Run `IMVY-Patcher-0.6.0-beta.exe` from this machine. Do not share it until
+   a release is published.
+5. Setup verifies the official folder (default `%APPDATA%\IMVUClient`) by
+   file hashes, copies 421 verified files to `%LOCALAPPDATA%\IMVY`, applies
+   IMVY patches to that copy and leaves the official folder unchanged. The
+   copy skips `ui/profile` (cookies, cache, history), logs, crash dumps, lock
+   files and stale backup archives.
+6. Start Menu gets an `IMVY` shortcut and an uninstaller, and HKCU registry
+   entries are written. The shortcut working folder is the install folder.
+7. Setup stops with an error and removes the incomplete target if the IMVU
+   files do not match 554.10 or a patch fails. The patcher log is
+   `%TEMP%\IMVY-Patcher.log`. You do not need Python to run setup.
 
-You do not need Python to run IMVY.
+### Legacy local bundled installer (not for publication)
+
+`IMVY-0.6.0-beta-554.10.exe` is the previous local test installer. It
+contains a bundled copy of the IMVU client and must stay on this machine. Do
+not share or publish it.
+
+## Uninstall
+
+1. Close IMVY.
+2. Open the Start Menu and run "IMVY Uninstall", or use Windows Settings >
+   Apps > Installed apps > IMVY > Uninstall.
+3. The uninstaller removes the files it added in the install folder, its
+   shortcuts and its HKCU registry entries.
+4. Shared data in `%APPDATA%\IMVU` is also used by official IMVU. Delete it
+   only if you also want to remove official IMVU data.
 
 ## Build from source
 
-See docs/BUILD.md. Short version:
+See `docs/BUILD.md`. Short version for the patcher build:
 
 ```bat
-python2.7 -m pip install -r requirements.txt
-python3 -m pip install -r requirements-py3.txt
+python2.7 -m pip install -r requirements.txt pyinstaller==3.6 dis3
+python3 -m pip install -r requirements-py3.txt pyinstaller
+
+python3 -m PyInstaller --noconfirm --clean --onefile --console --name imvy-py3-helper ^
+  --distpath release-local\build --workpath release-local\pyinstaller-work\py3 ^
+  --specpath release-local\pyinstaller-spec --paths scripts ^
+  --collect-all uncompyle6 --collect-all xdis ^
+  --add-data "scripts\emoji\assets;emoji/assets" scripts\imvy_py3_helper.py
+
+python2.7 -m PyInstaller --noconfirm --clean --onefile --console --name IMVY-Patcher ^
+  --distpath release-local\build --workpath release-local\pyinstaller-work\py2 ^
+  --specpath release-local\pyinstaller-spec --paths . ^
+  --add-data "t5de\imvu_554_10_manifest.json;t5de" ^
+  --add-binary "release-local\build\imvy-py3-helper.exe;." scripts\imvy_patcher.py
 
 set IMVU_VERSION=554.10
-set IMVY_VERSION=0.5-stable
-set APP_VERSION=0.5-stable-554.10
-
-python2.7 -m t5de --patch
-python3 ./scripts/apply_emoji.py --imvu-dir ./IMVUClient
-
+set IMVY_VERSION=0.6.0-beta
+set APP_VERSION=0.6.0-beta-554.10
+set OUTFILE_NAME=IMVY-Patcher-0.6.0-beta.exe
+set IMVY_PATCHER=%CD%\release-local\build\IMVY-Patcher.exe
 cd scripts
 makensis install.nsi
+cd ..
 ```
+
+No local `scripts/devicefingerprint.pyd` is needed. The old local bundled
+build flow (`python2.7 -m t5de --patch` and the emoji step) still exists for
+local testing only; it produces an installer with IMVU files that must not be
+published.
 
 ## Privacy overview
 
-IMVY does not add its own telemetry or analytics. It removes several IMVU
-telemetry and crash-reporting code paths and blocks device fingerprinting by
-removing the fingerprinting files. IMVY still uses IMVU's services, and IMVU's
-own behaviour is not fully removed. IMVY shares `%APPDATA%\IMVU` with the
-official IMVU client. Full details: docs/PRIVACY.md.
+IMVY does not add its own telemetry or analytics. It reduces IMVU analytics
+and crash reports, and blocks selected UI/usage analytics facts. Some IMVU
+telemetry remains. Device fingerprinting is kept as in the official IMVU
+554.10 client: the official module and `devicefingerprint.exe` are copied
+from the user's own IMVU install and left unchanged. IMVY shares
+`%APPDATA%\IMVU` with the official IMVU client. Full details:
+`docs/PRIVACY.md`.
 
 ## Security overview
 
 IMVY is unsigned. Windows SmartScreen may warn on run. No formal third-party
 security audit has been performed. Vulnerabilities can be reported per
-SECURITY.md. Automated checks run via GitHub Actions (security.yml).
-
-## Release verification
-
-No installer is currently published on GitHub. When installers are published,
-verify by checking the SHA-256 checksum published with the release and, where
-available, build provenance attestations. Builds are not claimed to be
-reproducible until independently tested.
+`SECURITY.md`.
 
 ## Known limitations
 
+- Login, chat, shop, emoji rendering, frame rate and animation speed were not
+  yet checked in the running client for 0.6.0-beta. These visual checks need
+  the user.
+- Device fingerprinting was tested by running the copied
+  `devicefingerprint.exe` from the patched folder, not yet inside the live
+  client.
+- A full patch took about 4 minutes 19 seconds on the build machine because
+  the helper starts for each decompile.
+- Interactive installer wizard pages were not clicked through; silent install
+  and uninstall were tested.
 - New emoji need internet access the first time.
 - Some Twemoji filenames on jsDelivr return 404; the picker falls back.
 - The chat input box shows an emoji code (for example `01F60A`) while typing;
   the emoji image appears after sending.
 - IMVY is not signed; SmartScreen may warn.
+- This patcher build is not published. The old local bundled test installer
+  contains IMVU files and is not for publication.
+- Audit finding: the published v0.5-stable release asset contained bundled
+  IMVU files and browser profile data under `ui/profile`. On 2026-12-27 the
+  owner approved removal. The asset was deleted from the GitHub release and
+  the release notes now show a warning. A local copy of the deleted asset is
+  kept in `release-local/`. See `docs/RELEASE_NOTES_0.6.0-beta.md`.
 - Only the latest release is supported.
 
 ## IMVU compatibility
 
-IMVY targets IMVU Classic 554.10. It downloads and patches the official
-installer for that version. Other versions are not supported.
-
-## Disclaimer
-
-IMVY is unofficial and not affiliated with or endorsed by IMVU. Modified
-clients may violate IMVU's Terms of Service. Account restrictions or
-termination are possible. Use at your own risk.
+IMVY targets IMVU Classic 554.10 only. Other versions are not supported. The
+patcher checks 421 file hashes and stops on any mismatch.
 
 ## Credits
 
@@ -137,4 +191,4 @@ termination are possible. Use at your own risk.
 This project keeps the MPL-2.0 `LICENSE` from T5DE, including existing
 copyright notices. The emoji code from IMVU-TOOLKIT is used under its MIT
 license (see `scripts/emoji/LICENSE`). Third-party components keep their own
-licences. See docs/DEPENDENCIES.md.
+licences. See `docs/DEPENDENCIES.md`.

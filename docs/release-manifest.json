@@ -1,13 +1,27 @@
 {
   "project": "IMVY",
-  "version": "0.5-stable",
+  "version": "0.6.0-beta",
   "target_imvu_build": "554.10",
-  "installer_filename": "IMVY-0.5-stable-554.10.exe",
-  "file_size_bytes": 132383416,
-  "sha256": "429fca1706ad40b1e2acf22a9f28e14c6071b2df6982eb3f161786461c531613",
-  "build_commit": "122af946a72ce58f44be78f26ffdcff4a50a96aa",
-  "build_timestamp_utc": "2026-12-24T16:12:17Z",
+  "artifact_type": "patcher_installer",
+  "installer_filename": "IMVY-Patcher-0.6.0-beta.exe",
+  "file_size_bytes": 15234388,
+  "sha256": "531005573921c02c872c73dc7c200c245ea9e9f6c803463608fba68b49aa8b40",
+  "build_commit": "local build on release-0.6.0-beta",
+  "build_timestamp_utc": "2026-12-27T00:23:56Z",
   "signing_status": "unsigned",
   "build_provenance": "not_attested_locally",
-  "notes": "Build performed locally on Windows. Full installer build succeeded. Runtime verification not performed in this pass."
+  "publication_status": "local_build_not_published",
+  "publication_blocker": "Not published by request. CI release workflow updated but not run; maintainer review needed before publishing.",
+  "legacy_local_bundled_installer": {
+    "filename": "IMVY-0.6.0-beta-554.10.exe",
+    "file_size_bytes": 86112097,
+    "sha256": "4ae94358384af872db5640d3a2eb46e5e845abc90fc2d92505a5ef2fa1873086",
+    "publication_status": "local_only_do_not_publish",
+    "reason": "Contains bundled IMVU client files."
+  },
+  "audit_findings": {
+    "published_release": "v0.5-stable asset IMVY-0.5-stable-554.10.exe (132384872 bytes, SHA-256 6ac47580c56af435885b17e8cad1514ff1efe08f39d04c2bc45a77c657135656, 702 entries) contains bundled IMVU files and ui/profile browser data; reported, not modified or deleted.",
+    "git_history": "scripts/devicefingerprint.pyd (68096 bytes, SHA-256 e85ba4beed4ea688e8429791783bd53809251d533af754f85cfbf5801986bf4b) exists in commits 00bee1d and fd8bcc4, removed in 49cd8c0 and ca61b58; no other IMVU files found; no rewrite performed."
+  },
+  "notes": "Local patcher build. Silent install/uninstall, hash verification, mismatch stop, static patch checks and direct devicefingerprint.exe test passed. Login, chat, shop, emoji rendering, FPS and animation speed were not tested in the live client; user visual checks pending."
 }

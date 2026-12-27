@@ -22,6 +22,14 @@ def _python3_command():
     return ['python3']
 
 
+def _decompile_command(source, output):
+    """Build the command that decompiles one .pyo file."""
+    helper = os.environ.get('IMVY_PY3_HELPER')
+    if helper:
+        return [helper, 'decompile', source, output]
+    return _python3_command() + [DECOMPILE_HELPER, source, output]
+
+
 class PythonPatch(Patch):
     def register(self, name, filename, pattern):
         if filename.startswith("library/"):
@@ -42,7 +50,7 @@ class PythonPatch(Patch):
             if not context.dry_run:
                 source = os.path.join(context.cwd, os.path.splitext(p.path)[0] + '.pyo')
                 output = os.path.join(context.cwd, p.path)
-                command = _python3_command() + [DECOMPILE_HELPER, source, output]
+                command = _decompile_command(source, output)
                 try:
                     status = subprocess.call(command)
                 except OSError as e:

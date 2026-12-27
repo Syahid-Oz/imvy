@@ -49,10 +49,14 @@ should update to the latest release.
   about the installer and executable.
 - IMVY modifies the IMVU client. Using it may violate IMVU's Terms of
   Service.
-- The build downloads the official IMVU installer at build time. Verify the
+- The patcher uses the official IMVU Classic 554.10 install already on the
+  user's machine and copies only verified files to the new IMVY folder. The
+  legacy local bundled build flow downloads the official IMVU installer at
+  build time; that build contains IMVU files and must stay local. Verify the
   source and the resulting files before use.
 - IMVY shares `%APPDATA%\IMVU` with the official IMVU client.
 - No formal third-party security audit has been performed.
-- Device fingerprinting is blocked by removing the fingerprinting files, but
-  this is a behavioural side effect, not a supported IMVU feature. Future
-  IMVU versions may change this.
+- Device fingerprinting is kept as in the official IMVU Classic 554.10
+  client: IMVY uses the user's official `devicefingerprint.exe` and leaves
+  `imvu/devicefingerprint.pyo` unchanged. IMVY does not ship or use
+  `devicefingerprint.pyd`. Future IMVU versions may change this behaviour.

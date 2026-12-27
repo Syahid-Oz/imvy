@@ -5,6 +5,7 @@ import zipfile
 
 from .Patcher import Patcher
 from ..patches import python as python_patches
+from ..paths import client_dir
 
 
 class PythonPatcher(Patcher):
@@ -25,7 +26,7 @@ class PythonPatcher(Patcher):
         if os.path.isdir('{}/library'.format(self.cwd)):
             shutil.rmtree('{}/library'.format(self.cwd))
 
-        with zipfile.ZipFile('{}/IMVUClient/library.zip'.format(self.cwd), 'r') as zip_file:
+        with zipfile.ZipFile(os.path.join(client_dir(self.cwd), 'library.zip'), 'r') as zip_file:
             zip_file.extractall('{}/library'.format(self.cwd))
 
     def cleanup(self):
@@ -43,6 +44,6 @@ class PythonPatcher(Patcher):
 
         print('REPLACING: LIBRARY.ZIP')
 
-        os.remove(os.path.join(self.cwd, 'IMVUClient', 'library.zip'))
-        shutil.move(os.path.join(self.cwd, 'library.zip'), os.path.join(self.cwd, 'IMVUClient'))
+        os.remove(os.path.join(client_dir(self.cwd), 'library.zip'))
+        shutil.move(os.path.join(self.cwd, 'library.zip'), client_dir(self.cwd))
         shutil.rmtree(os.path.join(self.cwd, 'library'))
