@@ -18,9 +18,9 @@ publish or share it.
 ## Artifact
 
 - File: `IMVY-Patcher-0.6.0-beta.exe`
-- Size: 15,233,415 bytes
+- Size: 15,236,585 bytes
 - SHA-256:
-  `cd28ad9492eeca9d63c3a3e76cde50f36ec23f0c519afedaa733906cf180563e`
+  `badf8e9fa6fc9200ea176c515a9b04ee047247a73d072f662712184a7a0174d2`
 - Type: NSIS 3 x86-unicode installer (unsigned)
 - No Python is needed on the user's machine.
 
@@ -78,9 +78,9 @@ Embedded archive check (Python 2 PyInstaller archive reader, script
   14 clearly UI/usage fact names (seat change, animations, camera, snapshots,
   chat bubble, tooltip/nag clicks and similar) plus `Chat <mode> 60s` facts.
   The bugzilla crash traceback/log upload (`submitImvuBug`) is disabled and
-  crash logs stay local. Some IMVU telemetry remains, and the client still
-  sends crash session events to IMVU (see the network check below). Do not
-  read this as "no crash reporting" or "no tracking".
+  crash logs stay local. Some IMVU telemetry remains. Crash session events
+  are now filtered in the patched code, but this is not proven on the
+  network. Do not read this as "no tracking".
 - **Device fingerprinting works as in the official client.** Official IMVU
   554.10 uses `imvu/devicefingerprint.pyo`, which runs the official
   `devicefingerprint.exe` with `subprocess.Popen('devicefingerprint',
@@ -135,12 +135,12 @@ client log for the same run:
 - Code path: main crash handler -> `imvu.bugreport.notifyCrashEvent` ->
   `notifyClientSessionEvent` -> `imvu.account.notifyClientSessionEvent` ->
   `clientGateway.blocking_notifyClientSessionEvent`.
-- Proposed fix (not applied yet, shown to the owner for approval): patch
-  `imvu/bugreport/__init__.pyo` to skip the crash/unclean-shutdown
-  `notifyClientSessionEvent` calls (`notifyCrashEvent` and the
-  `caughtCrashOnLastRun` notification), or filter those event types in
-  `imvu/account.py:notifyClientSessionEvent`. After that, re-test with the
-  same network check before claiming that crash events are not sent.
+- Fix applied in the patched code: `imvu/bugreport/__init__.py` now makes
+  `notifyCrashEvent` a no-op and filters crash and unclean-shutdown event
+  types in `notifyClientSessionEvent`. Bug-report upload stays disabled.
+  Crash reporting is disabled in the patched code. This is based on the
+  code path, not on a network capture, so it is not proven on the network.
+  The crash log is saved locally only.
 
 ## What was tested
 
