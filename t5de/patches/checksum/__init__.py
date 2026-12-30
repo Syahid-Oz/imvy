@@ -1,1 +1,1 @@
-from SkipChecksumPatch import SkipChecksumPatch
+from .SkipChecksumPatch import SkipChecksumPatch

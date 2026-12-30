@@ -1,9 +1,9 @@
 from abc import ABCMeta
 
-from typing import List, NamedTuple
+from collections import namedtuple
 from .. import Context
 
-Replacement = NamedTuple("Replacement", [('name', str), ('pattern', str), ('path', str)])
+Replacement = namedtuple("Replacement", ['name', 'pattern', 'path'])
 
 
 class Patch(object):
@@ -13,7 +13,7 @@ class Patch(object):
     """
 
     def __init__(self):
-        self.replacements = []  # type: List[Replacement]
+        self.replacements = []  # type: list
 
     def register(self, name, filename, pattern):
         """

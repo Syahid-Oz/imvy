@@ -1,6 +1,4 @@
 import os.path
-from typing import List
-
 
 class Context:
     """
@@ -18,7 +16,7 @@ class Context:
         self.dry_run = dry_run
 
         self.path = ""  # type: str
-        self.source = []  # type: List[str]
+        self.source = []  # type: list
         self.line = ""  # type: str
         self.index = 0  # type: int
         self.pattern = ""  # type: str
@@ -106,6 +104,9 @@ class Context:
 
     def __iter__(self):
         return self
+
+    def __next__(self):
+        return self.next()
 
     def next(self):
         if self.index >= len(self.source):
